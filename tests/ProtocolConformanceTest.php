@@ -1,0 +1,61 @@
+<?php
+
+declare(strict_types=1);
+
+namespace UiBehaviours\Tests;
+
+use Illuminate\Support\Facades\Blade;
+use UiBehaviours\DeclaredWait;
+use UiBehaviours\ShowIf;
+
+/**
+ * Every piece's markup, pinned literally. Each string carries what @ismailnakkar/ui-behaviours' README examples carry
+ * (same attributes and values; the app's own attributes come last, and boolean ones print as name="name"). The markup
+ * is frozen: a failure here is a break of the protocol, so the change is a major, not a fix to this test.
+ */
+final class ProtocolConformanceTest extends ComponentTestCase
+{
+    /** "Waiting for a script" and "The hold protocol": `data-wait-for`, printed with `disabled`. */
+    public function test_a_declared_wait(): void
+    {
+        $this->assertSame(
+            'disabled="disabled" autocomplete="off" data-wait-for="ladder captcha"',
+            (string)DeclaredWait::attributes('ladder', 'captcha'),
+        );
+    }
+
+    /** "The hold protocol": `data-hold-status` marks the page's `role="status"` region. */
+    public function test_the_hold_status_region(): void
+    {
+        $this->assertSame('<p role="status" data-hold-status></p>', Blade::render('<x-ui-behaviours::hold-status />'));
+    }
+
+    /** "`data-copy-status="id"`": the region holds `data-copied-text` and `data-copy-failed-text`. */
+    public function test_the_copy_status_region(): void
+    {
+        $this->assertSame(
+            '<p role="status" data-copied-text="Link copied"'
+            . ' data-copy-failed-text="Copy blocked: copy the selected link by hand"'
+            . ' id="short-url-status" class="sr-only"></p>',
+            Blade::render(<<<'BLADE'
+                <x-ui-behaviours::copy-status id="short-url-status" class="sr-only"
+                    copied="Link copied" failed="Copy blocked: copy the selected link by hand" />
+                BLADE),
+        );
+    }
+
+    /** "`data-show-if="name=value"`": the chosen value's elements printed shown. */
+    public function test_a_shown_choice(): void
+    {
+        $this->assertSame('data-show-if="method=paypal"', (string)ShowIf::attributes('method', 'paypal', true));
+    }
+
+    /** "`data-show-if="name=value"`": the other values' elements printed `hidden`. */
+    public function test_a_hidden_choice(): void
+    {
+        $this->assertSame(
+            'data-show-if="method=usdt_polygon" hidden="hidden"',
+            (string)ShowIf::attributes('method', 'usdt_polygon', false),
+        );
+    }
+}
