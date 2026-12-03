@@ -23,7 +23,11 @@ composer require ismailnakkar/laravel-ui-behaviours
 
 The service provider is discovered on its own; there is no config. The browser half is the npm package
 `@ismailnakkar/ui-behaviours` (`^1.0.0`), which the page boots and whose `claim()`, `hold()` and `release()`
-the waiting scripts call.
+the waiting scripts call:
+
+```bash
+npm i @ismailnakkar/ui-behaviours
+```
 
 ## The markup is frozen
 
