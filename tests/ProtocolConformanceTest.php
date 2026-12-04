@@ -24,6 +24,38 @@ final class ProtocolConformanceTest extends ComponentTestCase
         );
     }
 
+    /**
+     * "Waiting for a script", "Busy spinner" and "The hold protocol": a declared wait printed busy with words, the
+     * waits' `data-wait-for` with `disabled`, and the busy one in `data-busy-by` and `data-label-by`.
+     */
+    public function test_a_declared_wait_busy_with_words_from_the_first_paint(): void
+    {
+        $this->assertSame(
+            'disabled="disabled" autocomplete="off" data-wait-for="ladder captcha" data-busy-by="captcha"'
+            . ' data-label-by="captcha"',
+            (string)DeclaredWait::busy(waits: ['ladder'], labelledBy: 'captcha'),
+        );
+    }
+
+    /**
+     * "The hold protocol": the idle label waits in a `<template data-idle-label>`, the button's first child, and the
+     * words are a text node after it; the README's example, printed as it shows it.
+     */
+    public function test_the_waiting_words_with_the_idle_label_kept(): void
+    {
+        $this->assertSame(
+            "<button type=\"submit\"\n        "
+            . 'disabled="disabled" autocomplete="off" data-wait-for="ladder captcha" data-busy-by="captcha"'
+            . ' data-label-by="captcha"><template data-idle-label>Sign in</template>Loading…</button>',
+            Blade::render(<<<'BLADE'
+                @use('UiBehaviours\DeclaredWait')
+                <button type="submit"
+                        {{ DeclaredWait::busy(waits: ['ladder'], labelledBy: 'captcha') }}><x-ui-behaviours::waiting-label
+                        :label="__('Loading…')">{{ __('Sign in') }}</x-ui-behaviours::waiting-label></button>
+                BLADE),
+        );
+    }
+
     /** "The hold protocol": `data-hold-status` marks the page's `role="status"` region. */
     public function test_the_hold_status_region(): void
     {

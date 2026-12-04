@@ -5,7 +5,8 @@ that package's scripts read, in four pieces.
 
 - [A button that waits for scripts](#a-button-that-waits-for-scripts): `DeclaredWait` prints a button shut, naming
   the scripts it waits for before its first press, the
-  [declared wait](https://github.com/ismailnakkar/ui-behaviours#waiting-for-a-script).
+  [declared wait](https://github.com/ismailnakkar/ui-behaviours#waiting-for-a-script), and
+  `<x-ui-behaviours::waiting-label>` the content of one [busy from the first paint](#busy-from-the-first-paint).
 - [The status region](#the-status-region): `<x-ui-behaviours::hold-status />` prints the layout's region where a
   wait's words are said to screen readers.
 - [The copy region](#the-copy-region): `<x-ui-behaviours::copy-status />` prints the region where a copy button's
@@ -22,8 +23,9 @@ composer require ismailnakkar/laravel-ui-behaviours
 ```
 
 The service provider is discovered on its own; there is no config. The browser half is the npm package
-`@ismailnakkar/ui-behaviours` (`^1.0.0`), which the page boots and whose `claim()`, `hold()` and `release()`
-the waiting scripts call:
+`@ismailnakkar/ui-behaviours` (`^1.0.0`; `^2.0.0` for a button [busy from the first
+paint](#busy-from-the-first-paint)), which the page boots and whose `claim()`, `hold()` and `release()` the waiting
+scripts call:
 
 ```bash
 npm i @ismailnakkar/ui-behaviours
@@ -65,6 +67,47 @@ your own with `->merge([...])`.
 
 Never set `disabled` on these buttons from a script of your own: hold them by your own reason, so the button opens only
 once every waiter let go.
+
+### Busy from the first paint
+
+Waits that work by themselves before the press (a captcha loading, the ads) show the
+[busy spinner](https://github.com/ismailnakkar/ui-behaviours#busy-spinner)'s ring from the first paint, so the button
+never shows its ready label while they work. `DeclaredWait::busy()` prints them in `data-busy-by` too, and one of them,
+`labelledBy`, in `data-label-by`: its button shows the page's waiting words beside the ring, and
+`<x-ui-behaviours::waiting-label>` prints its content, the button's own label kept in a `<template data-idle-label>`,
+then the words, as a hold with words leaves it:
+
+```blade
+<button type="submit"
+        {{ DeclaredWait::busy(waits: ['ladder'], labelledBy: 'captcha') }}><x-ui-behaviours::waiting-label
+        :label="__('Loading…')">{{ __('Sign in') }}</x-ui-behaviours::waiting-label></button>
+```
+
+prints
+
+```html
+<button type="submit"
+        disabled="disabled" autocomplete="off" data-wait-for="ladder captcha" data-busy-by="captcha" data-label-by="captcha"><template data-idle-label>Sign in</template>Loading…</button>
+```
+
+- `busy()` takes the button's other waits (`waits`), the ones working by themselves (`busy`) and at most one labelled
+  one (`labelledBy`), each a list of names but the last. Every busy or labelled name is a declared wait too, listed
+  after `waits` unless named there already; the labelled one is busy too, so the words never show without the ring.
+  With nothing busy it prints what `attributes()` prints.
+- Without `labelledBy` the button keeps its own content beside the ring: for a button that shows its own state labels
+  (a ladder's release button), which a page script switches.
+- Each busy waiter holds the button with `hold(button, name, {busy: true})` while it works (`waitingLabel: true` too
+  for the labelled one), plain (`hold(button, name)`, its own label back) while it waits on the visitor or cannot
+  work, and lets go when done; so does the 5-second let-go of a name nobody claims.
+- Pass as `label` the words the page's `data-waiting-label` holds (on `<html>`, or the button's form), so the waiter's
+  hold, which shows the page's words, keeps them as printed. Empty words are none: the label prints alone.
+- Print the component as the button's whole content, right after its opening tag, as above: the protocol keeps the
+  template the button's first child, so nothing goes before it, not even a line break, and no wrapper of your own (a
+  `<span>`) goes around it. The label may hold markup (an icon); the words are text.
+- The button is laid out with the words, so its width while they show is theirs, not its label's: give it a width of
+  its own (a full-width form button) where the change would move the layout.
+- The ring shows at once with `@ismailnakkar/ui-behaviours` 2.0's `spinner.css`; 1.x's waits a second, so pair this
+  with `^2.0.0`.
 
 ## The status region
 
@@ -145,9 +188,9 @@ The result is a `ComponentAttributeBag`, like `DeclaredWait`'s.
 
 `composer check` runs Pint (`--test`), PHPStan, then PHPUnit. It needs no database.
 
-## Upgrading
+## Adopting
 
-1.0 is the first release. Markup printed by hand prints the piece in its place, passing the same attributes and words:
+Markup printed by hand prints the piece in its place, passing the same attributes and words:
 
 - `<p role="status" data-hold-status …>` becomes `<x-ui-behaviours::hold-status …/>`.
 - `<p role="status" data-copied-text="…" data-copy-failed-text="…" …>` becomes
@@ -155,6 +198,16 @@ The result is a `ComponentAttributeBag`, like `DeclaredWait`'s.
   parent takes a block.
 - `data-show-if="field=value" @if (…) hidden @endif` becomes `{{ ShowIf::attributes('field', $value, $shown) }}`.
 - `disabled autocomplete="off" data-wait-for="…"` becomes `{{ DeclaredWait::attributes(…) }}`.
+
+## Upgrading
+
+### From 1.0
+
+Nothing changes in what 1.0's pieces print. 1.1 adds `DeclaredWait::busy()` and `<x-ui-behaviours::waiting-label>`
+([Busy from the first paint](#busy-from-the-first-paint)): a button whose waiters showed the ring, and the waiting
+words, only once their scripts ran may print them from the first paint, in place of a `data-busy-by` of your own
+printed beside `attributes()`. Use them with `@ismailnakkar/ui-behaviours` `^2.0.0`, whose ring shows at once. Require
+`"ismailnakkar/laravel-ui-behaviours": "^1.1.0"` to use them.
 
 ## Licence
 
