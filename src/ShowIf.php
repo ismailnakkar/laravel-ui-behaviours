@@ -16,7 +16,6 @@ final class ShowIf
     /** Between the field's name and its value: the script splits `data-show-if` at its first one. */
     private const string SEPARATOR = '=';
 
-    /** `data-show-if="field=value"`, and `hidden` when the element is not shown now. A case stands for its value. */
     public static function attributes(string $field, BackedEnum|string $value, bool $shown): ComponentAttributeBag
     {
         $value = $value instanceof BackedEnum ? (string)$value->value : $value;

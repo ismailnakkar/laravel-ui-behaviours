@@ -20,7 +20,7 @@ final class ProtocolConformanceTest extends ComponentTestCase
     {
         $this->assertSame(
             'disabled="disabled" autocomplete="off" data-wait-for="ladder captcha"',
-            (string)DeclaredWait::attributes('ladder', 'captcha'),
+            (string)DeclaredWait::busy(waits: ['ladder', 'captcha']),
         );
     }
 

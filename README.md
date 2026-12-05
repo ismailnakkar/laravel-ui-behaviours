@@ -38,14 +38,14 @@ Every piece prints markup equivalent to the npm package's README examples (the s
 last), and a conformance test pins each printed string literally. Like the npm package's [hold
 protocol](https://github.com/ismailnakkar/ui-behaviours#the-hold-protocol), the markup is frozen from 1.0: a minor only
 adds (a new piece, a new optional argument), and any other change to what a piece prints is a major. Another package may
-require this one at `^1.0.0`.
+require this one at `^2.0.0`.
 
 ## A button that waits for scripts
 
 ```blade
 @use('UiBehaviours\DeclaredWait')
 
-<button type="submit" {{ DeclaredWait::attributes('ladder', 'captcha') }}>{{ __('Get link') }}</button>
+<button type="submit" {{ DeclaredWait::busy(waits: ['ladder', 'captcha']) }}>{{ __('Get link') }}</button>
 ```
 
 prints
@@ -59,8 +59,8 @@ prints
 - `data-wait-for` lists the waits, each once and in the order given. Each waiter claims its name in the browser and
   lets go when done; a name nobody claims lets go 5 seconds after the page boots, so a blocked script never traps the
   visitor.
-- With no waits it prints nothing, so a list built from conditions (`...array_filter([...])`) leaves an open button
-  open.
+- With no waits it prints nothing, so a list built from conditions (`waits: array_values(array_filter([...]))`) leaves
+  an open button open.
 - Names are escaped. A name is one word: a space would make it two waits.
 
 The result is a `ComponentAttributeBag`: print it beside a component's `{{ $attributes }}`, or add attributes of
@@ -94,7 +94,7 @@ prints
 - `busy()` takes the button's other waits (`waits`), the ones working by themselves (`busy`) and at most one labelled
   one (`labelledBy`), each a list of names but the last. Every busy or labelled name is a declared wait too, listed
   after `waits` unless named there already; the labelled one is busy too, so the words never show without the ring.
-  With nothing busy it prints what `attributes()` prints.
+  With nothing busy it prints a plain declared wait, as [above](#a-button-that-waits-for-scripts).
 - Without `labelledBy` the button keeps its own content beside the ring: for a button that shows its own state labels
   (a ladder's release button), which a page script switches.
 - Each busy waiter holds the button with `hold(button, name, {busy: true})` while it works (`waitingLabel: true` too
@@ -227,11 +227,18 @@ Markup printed by hand prints the piece in its place, passing the same attribute
   `<x-ui-behaviours::copy-status :copied="…" :failed="…" …/>`; a `<span>` region becomes this `<p>`, so check its
   parent takes a block.
 - `data-show-if="field=value" @if (…) hidden @endif` becomes `{{ ShowIf::attributes('field', $value, $shown) }}`.
-- `disabled autocomplete="off" data-wait-for="…"` becomes `{{ DeclaredWait::attributes(…) }}`.
+- `disabled autocomplete="off" data-wait-for="…"` becomes `{{ DeclaredWait::busy(waits: […]) }}`.
 - A declared wait labelled by a countdown script of your own, which claims it and words its seconds, becomes
   `{{ DeclaredWait::countdown(…) }}` with its words from `DeclaredWait::countdownLabel(…)`; the script goes.
 
 ## Upgrading
+
+### From 1.2
+
+Nothing changes in what the pieces print. 2.0 drops `DeclaredWait::attributes()`: print
+`DeclaredWait::busy(waits: [...])` in its place, the same names in a list, which prints the same markup
+(`DeclaredWait::attributes('ladder', 'captcha')` becomes `DeclaredWait::busy(waits: ['ladder', 'captcha'])`). Require
+`"ismailnakkar/laravel-ui-behaviours": "^2.0.0"`.
 
 ### From 1.1
 

@@ -13,20 +13,20 @@ final class DeclaredWaitTest extends TestCase
     {
         $this->assertSame(
             'disabled="disabled" autocomplete="off" data-wait-for="ladder captcha"',
-            (string)DeclaredWait::attributes('ladder', 'captcha', 'ladder'),
+            (string)DeclaredWait::busy(waits: ['ladder', 'captcha', 'ladder']),
         );
     }
 
     public function test_nothing_to_wait_for_prints_nothing(): void
     {
-        $this->assertSame('', (string)DeclaredWait::attributes());
+        $this->assertSame('', (string)DeclaredWait::busy());
     }
 
     public function test_a_wait_name_is_escaped(): void
     {
         $this->assertSame(
             'disabled="disabled" autocomplete="off" data-wait-for="&quot;&gt;x"',
-            (string)DeclaredWait::attributes('">x'),
+            (string)DeclaredWait::busy(waits: ['">x']),
         );
     }
 
@@ -34,7 +34,7 @@ final class DeclaredWaitTest extends TestCase
     {
         $this->assertSame(
             'class="btn" disabled="disabled" autocomplete="off" data-wait-for="cooldown"',
-            (string)DeclaredWait::attributes('cooldown')->merge(['class' => 'btn']),
+            (string)DeclaredWait::busy(waits: ['cooldown'])->merge(['class' => 'btn']),
         );
     }
 
@@ -76,13 +76,6 @@ final class DeclaredWaitTest extends TestCase
             'disabled="disabled" autocomplete="off" data-wait-for="check" data-busy-by="check" data-label-by="check"',
             (string)DeclaredWait::busy(labelledBy: 'check'),
         );
-    }
-
-    /** Nothing busy is a plain declared wait, and nothing at all prints nothing, as attributes() does. */
-    public function test_with_nothing_busy_it_is_a_plain_declared_wait(): void
-    {
-        $this->assertEquals(DeclaredWait::attributes('ladder'), DeclaredWait::busy(waits: ['ladder']));
-        $this->assertSame('', (string)DeclaredWait::busy());
     }
 
     public function test_busy_and_labelled_names_are_escaped(): void
