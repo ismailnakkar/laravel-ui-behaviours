@@ -9,7 +9,8 @@ use Illuminate\View\ComponentAttributeBag;
 /**
  * A declared wait of @ismailnakkar/ui-behaviours' hold protocol: a button printed shut and naming the scripts it waits
  * for before its first press, which claim their names and let go when done. Those that work by themselves may be
- * printed busy, with the ring from the first paint, and one of them labelled, with its waiting words too.
+ * printed busy, with the ring from the first paint, and one of them labelled, with its waiting words too. A cooldown is
+ * printed with the words its countdown shows.
  */
 final class DeclaredWait
 {
@@ -21,6 +22,18 @@ final class DeclaredWait
 
     /** The protocol's reasons showing waiting words, whose idle label waits in a `<template data-idle-label>`. */
     private const string LABELLED = 'data-label-by';
+
+    /** The wait the npm package's countdown behaviour claims, and lets go when its seconds run out. */
+    private const string COOLDOWN = 'cooldown';
+
+    /** The seconds left, which the countdown behaviour counts down from. */
+    private const string COUNTDOWN_SECONDS = 'data-countdown-seconds';
+
+    /** The app's waiting words, which the countdown behaviour shows each second with the seconds left in them. */
+    private const string COUNTDOWN_WORDS = 'data-countdown-words';
+
+    /** Where the seconds left go in the countdown's words, in the browser as on the first paint. */
+    private const string SECONDS = ':seconds';
 
     /**
      * `disabled autocomplete="off" data-wait-for="…"` for the given waits, each once and in order; nothing when there
@@ -66,6 +79,35 @@ final class DeclaredWait
         }
 
         return new ComponentAttributeBag($attributes);
+    }
+
+    /**
+     * `attributes('cooldown')` with `cooldown` in `data-label-by`, and the seconds left and the app's words (`:seconds`
+     * standing for the seconds left) for the npm package's countdown behaviour, which claims `cooldown`, shows the
+     * words each second and lets go at zero: a plain wait on the visitor, so no ring. Nothing when no seconds are left.
+     * The button's content is <x-ui-behaviours::waiting-label> with `countdownLabel()` as its label.
+     */
+    public static function countdown(int $seconds, string $words): ComponentAttributeBag
+    {
+        if ($seconds <= 0) {
+            return new ComponentAttributeBag;
+        }
+
+        return new ComponentAttributeBag([
+            ...self::attributes(self::COOLDOWN)->getAttributes(),
+            self::LABELLED          => self::COOLDOWN,
+            self::COUNTDOWN_SECONDS => (string)$seconds,
+            self::COUNTDOWN_WORDS   => e($words),
+        ]);
+    }
+
+    /**
+     * The words `countdown()`'s button shows on the first paint, the seconds left in them as the countdown behaviour
+     * puts them; null, so the label prints alone, when no seconds are left.
+     */
+    public static function countdownLabel(int $seconds, string $words): ?string
+    {
+        return $seconds > 0 ? str_replace(self::SECONDS, (string)$seconds, $words) : null;
     }
 
     /**

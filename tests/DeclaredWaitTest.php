@@ -93,4 +93,40 @@ final class DeclaredWaitTest extends TestCase
             (string)DeclaredWait::busy(busy: ['">x'], labelledBy: '<y'),
         );
     }
+
+    /** A plain wait on the visitor: labelled, never busy, with the seconds and words for the countdown behaviour. */
+    public function test_a_countdown_is_a_labelled_cooldown_with_its_seconds_and_words(): void
+    {
+        $this->assertSame(
+            'disabled="disabled" autocomplete="off" data-wait-for="cooldown" data-label-by="cooldown"'
+            . ' data-countdown-seconds="42" data-countdown-words="Send again in :seconds s"',
+            (string)DeclaredWait::countdown(42, 'Send again in :seconds s'),
+        );
+    }
+
+    public function test_no_seconds_left_prints_nothing(): void
+    {
+        $this->assertSame('', (string)DeclaredWait::countdown(0, 'Send again in :seconds s'));
+        $this->assertSame('', (string)DeclaredWait::countdown(-3, 'Send again in :seconds s'));
+    }
+
+    public function test_the_countdown_words_are_escaped(): void
+    {
+        $this->assertSame(
+            'disabled="disabled" autocomplete="off" data-wait-for="cooldown" data-label-by="cooldown"'
+            . ' data-countdown-seconds="5" data-countdown-words="&quot;&gt;&lt;b&gt; :seconds"',
+            (string)DeclaredWait::countdown(5, '"><b> :seconds'),
+        );
+    }
+
+    public function test_the_first_paint_words_carry_the_seconds_left(): void
+    {
+        $this->assertSame('Send again in 42 s', DeclaredWait::countdownLabel(42, 'Send again in :seconds s'));
+    }
+
+    /** No words, so waiting-label prints the button's label alone. */
+    public function test_no_seconds_left_has_no_first_paint_words(): void
+    {
+        $this->assertNull(DeclaredWait::countdownLabel(0, 'Send again in :seconds s'));
+    }
 }

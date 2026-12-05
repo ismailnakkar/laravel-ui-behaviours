@@ -6,7 +6,8 @@ that package's scripts read, in four pieces.
 - [A button that waits for scripts](#a-button-that-waits-for-scripts): `DeclaredWait` prints a button shut, naming
   the scripts it waits for before its first press, the
   [declared wait](https://github.com/ismailnakkar/ui-behaviours#waiting-for-a-script), and
-  `<x-ui-behaviours::waiting-label>` the content of one [busy from the first paint](#busy-from-the-first-paint).
+  `<x-ui-behaviours::waiting-label>` the content of one [busy from the first paint](#busy-from-the-first-paint) or
+  [counting down a wait](#counting-down-a-wait).
 - [The status region](#the-status-region): `<x-ui-behaviours::hold-status />` prints the layout's region where a
   wait's words are said to screen readers.
 - [The copy region](#the-copy-region): `<x-ui-behaviours::copy-status />` prints the region where a copy button's
@@ -24,8 +25,8 @@ composer require ismailnakkar/laravel-ui-behaviours
 
 The service provider is discovered on its own; there is no config. The browser half is the npm package
 `@ismailnakkar/ui-behaviours` (`^1.0.0`; `^2.0.0` for a button [busy from the first
-paint](#busy-from-the-first-paint)), which the page boots and whose `claim()`, `hold()` and `release()` the waiting
-scripts call:
+paint](#busy-from-the-first-paint), `^2.1.0` for one [counting down a wait](#counting-down-a-wait)), which the page
+boots and whose `claim()`, `hold()` and `release()` the waiting scripts call:
 
 ```bash
 npm i @ismailnakkar/ui-behaviours
@@ -108,6 +109,35 @@ prints
   its own (a full-width form button) where the change would move the layout.
 - The ring shows at once with `@ismailnakkar/ui-behaviours` 2.0's `spinner.css`; 1.x's waits a second, so pair this
   with `^2.0.0`.
+
+### Counting down a wait
+
+A button shut for a short wait the server knows (a resend's cooldown) shows the seconds left, from the first paint, and
+opens at zero. `DeclaredWait::countdown()` prints it waiting for `cooldown`, which the npm package's countdown behaviour
+claims, with the seconds left and the app's words, and `DeclaredWait::countdownLabel()` gives the words the first paint
+shows:
+
+```blade
+<button type="submit"
+        {{ DeclaredWait::countdown($resendIn, __('Send again in :seconds s')) }}><x-ui-behaviours::waiting-label
+        :label="DeclaredWait::countdownLabel($resendIn, __('Send again in :seconds s'))">{{ __('Send a new code') }}</x-ui-behaviours::waiting-label></button>
+```
+
+prints, with 42 seconds left,
+
+```html
+<button type="submit"
+        disabled="disabled" autocomplete="off" data-wait-for="cooldown" data-label-by="cooldown" data-countdown-seconds="42" data-countdown-words="Send again in :seconds s"><template data-idle-label>Send a new code</template>Send again in 42 s</button>
+```
+
+- Pass the words with `:seconds` left in them, so `__()` gets no `seconds` replacement here: `:seconds` stands for the
+  seconds left, which the behaviour puts in each second as `countdownLabel()` does on the first paint. Words and
+  seconds are escaped.
+- With no seconds left (`0` or less) both print nothing: the button is open, with its own label.
+- A cooldown is a wait on the visitor, so the button is plain: shut, with the words and no ring.
+- The countdown is only what the visitor sees: the server refuses a press before the wait is over all the same. Count
+  down only a short wait; a longer limit (a cap for the hour) is better shut with its own sentence under the button.
+- Print the component as the button's whole content, as for [busy from the first paint](#busy-from-the-first-paint).
 
 ## The status region
 
@@ -198,8 +228,17 @@ Markup printed by hand prints the piece in its place, passing the same attribute
   parent takes a block.
 - `data-show-if="field=value" @if (…) hidden @endif` becomes `{{ ShowIf::attributes('field', $value, $shown) }}`.
 - `disabled autocomplete="off" data-wait-for="…"` becomes `{{ DeclaredWait::attributes(…) }}`.
+- A declared wait labelled by a countdown script of your own, which claims it and words its seconds, becomes
+  `{{ DeclaredWait::countdown(…) }}` with its words from `DeclaredWait::countdownLabel(…)`; the script goes.
 
 ## Upgrading
+
+### From 1.1
+
+Nothing changes in what 1.1's pieces print. 1.2 adds `DeclaredWait::countdown()` and `DeclaredWait::countdownLabel()`
+([Counting down a wait](#counting-down-a-wait)), in place of a countdown script of your own that claims a declared wait
+and words its seconds: use them with `@ismailnakkar/ui-behaviours` `^2.1.0`, whose countdown behaviour reads them.
+Require `"ismailnakkar/laravel-ui-behaviours": "^1.2.0"` to use them.
 
 ### From 1.0
 

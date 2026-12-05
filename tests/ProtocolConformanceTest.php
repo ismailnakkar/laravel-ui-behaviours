@@ -56,6 +56,26 @@ final class ProtocolConformanceTest extends ComponentTestCase
         );
     }
 
+    /**
+     * "Counting down a wait" and "The hold protocol": a cooldown printed shut with its words, plain (no ring), the
+     * seconds left and the app's words with `:seconds` for the countdown behaviour, and the idle label kept.
+     */
+    public function test_a_countdown_with_its_words_from_the_first_paint(): void
+    {
+        $this->assertSame(
+            "<button type=\"submit\"\n        "
+            . 'disabled="disabled" autocomplete="off" data-wait-for="cooldown" data-label-by="cooldown"'
+            . ' data-countdown-seconds="42" data-countdown-words="Send again in :seconds s"><template data-idle-label>'
+            . 'Send a new code</template>Send again in 42 s</button>',
+            Blade::render(<<<'BLADE'
+                @use('UiBehaviours\DeclaredWait')
+                <button type="submit"
+                        {{ DeclaredWait::countdown(42, 'Send again in :seconds s') }}><x-ui-behaviours::waiting-label
+                        :label="DeclaredWait::countdownLabel(42, 'Send again in :seconds s')">Send a new code</x-ui-behaviours::waiting-label></button>
+                BLADE),
+        );
+    }
+
     /** "The hold protocol": `data-hold-status` marks the page's `role="status"` region. */
     public function test_the_hold_status_region(): void
     {
