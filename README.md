@@ -145,21 +145,22 @@ Print one in every layout's `<body>`, with the page, so it is in place before an
 
 ```blade
 <body>
-<x-ui-behaviours::hold-status class="sr-only" />
+<x-ui-behaviours::hold-status />
 ```
 
 prints
 
 ```html
-<p role="status" data-hold-status class="sr-only"></p>
+<p role="status" data-hold-status></p>
 ```
 
 A declared wait with words says them there and clears them when it lets go; a press's own wait (a form's send) never
 writes there ([Holding a button](https://github.com/ismailnakkar/ui-behaviours#holding-a-button)).
 
-The region is read, never seen: hide it with your own utility class (`sr-only`, `visually-hidden`), or with your own
-CSS on `[data-hold-status]` and no class. The package ships no CSS. Any attribute you pass is printed after
-`role="status" data-hold-status`; with none, the element prints bare.
+The region is read, never seen: import ui-behaviours'
+[`status.css`](https://github.com/ismailnakkar/ui-behaviours#status-region) (3.1.0 or later), which hides
+`[data-hold-status]` from sight and keeps it for screen readers, and print it bare. This package ships no CSS. Any
+attribute you pass is printed after `role="status" data-hold-status`; with none, the element prints bare.
 
 ## The copy region
 
