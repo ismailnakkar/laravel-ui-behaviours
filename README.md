@@ -7,7 +7,7 @@ that package's scripts read, in four pieces.
   the scripts it waits for before its first press, the
   [declared wait](https://github.com/ismailnakkar/ui-behaviours#waiting-for-a-script), and
   `<x-ui-behaviours::waiting-label>` the content of one [busy from the first paint](#busy-from-the-first-paint) or
-  [counting down a wait](#counting-down-a-wait).
+  [counting down a wait](#counting-down-a-wait), which `<x-ui-behaviours::cooldown-button>` prints whole.
 - [The status region](#the-status-region): `<x-ui-behaviours::hold-status />` prints the layout's region where a
   wait's words are said to screen readers.
 - [The copy region](#the-copy-region): `<x-ui-behaviours::copy-status />` prints the region where a copy button's
@@ -139,6 +139,43 @@ prints, with 42 seconds left,
   down only a short wait; a longer limit (a cap for the hour) is better shut with its own sentence under the button.
 - Print the component as the button's whole content, as for [busy from the first paint](#busy-from-the-first-paint).
 
+#### The cooldown button
+
+`<x-ui-behaviours::cooldown-button>` prints that button whole, a submit button by default:
+
+```blade
+<x-ui-behaviours::cooldown-button form="resend" class="link-button" :seconds="$resendIn"
+    :shut="$resendLimit !== null"
+    :words="__('Send again in :seconds s')">{{ __('Send a new code') }}</x-ui-behaviours::cooldown-button>
+```
+
+prints, with 42 seconds left,
+
+```html
+<button type="submit" disabled="disabled" autocomplete="off" data-wait-for="cooldown" data-label-by="cooldown" data-countdown-seconds="42" data-countdown-words="Send again in :seconds s" class="link-button" form="resend"><template data-idle-label>Send a new code</template>Send again in 42 s</button>
+```
+
+with no seconds left,
+
+```html
+<button type="submit" class="link-button" form="resend">Send a new code</button>
+```
+
+and, while `shut`,
+
+```html
+<button type="submit" disabled="disabled" autocomplete="off" class="link-button" form="resend">Send a new code</button>
+```
+
+- `seconds` is the seconds left and `words` the app's words with `:seconds`, as `countdown()` takes them. Both are
+  required; the component has no words of its own.
+- `shut` (false by default) is for a longer limit: the button is shut with its own label and nothing counts down,
+  whatever `seconds` says. Say why beside it yourself (a sentence under the button): its place and look are the page's.
+- The slot is the button's label, and may hold markup (an icon).
+- Every other attribute (`form`, a class, an `id`, `aria-*`) is printed after the protocol's, through Blade's
+  `merge()`, which prints a class before the others; `type` replaces `submit`. The component has no look of its own:
+  pass your classes.
+
 ## The status region
 
 Print one in every layout's `<body>`, with the page, so it is in place before anything is said:
@@ -231,8 +268,17 @@ Markup printed by hand prints the piece in its place, passing the same attribute
 - `disabled autocomplete="off" data-wait-for="…"` becomes `{{ DeclaredWait::busy(waits: […]) }}`.
 - A declared wait labelled by a countdown script of your own, which claims it and words its seconds, becomes
   `{{ DeclaredWait::countdown(…) }}` with its words from `DeclaredWait::countdownLabel(…)`; the script goes.
+- A button that prints `DeclaredWait::countdown()` and `<x-ui-behaviours::waiting-label>` by hand, or `disabled` alone
+  under a longer limit, becomes `<x-ui-behaviours::cooldown-button :seconds="…" :words="…" :shut="…">`, its other
+  attributes passed as they are.
 
 ## Upgrading
+
+### From 2.0
+
+Nothing changes in what 2.0's pieces print, and nothing is required. 2.1 adds `<x-ui-behaviours::cooldown-button>`
+([The cooldown button](#the-cooldown-button)), the button of [Counting down a wait](#counting-down-a-wait) printed
+whole, shut too under a longer limit. Require `"ismailnakkar/laravel-ui-behaviours": "^2.1.0"` to use it.
 
 ### From 1.2
 

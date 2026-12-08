@@ -1,6 +1,6 @@
 {
     "name": "ismailnakkar/laravel-ui-behaviours",
-    "description": "The Blade side of @ismailnakkar/ui-behaviours, its markup frozen from 1.0: a button that waits for scripts, the status region where a wait is said, the copy region, and an element shown for a choice.",
+    "description": "The Blade side of @ismailnakkar/ui-behaviours, its markup frozen from 1.0: a button that waits for scripts or counts down a wait, the status region where a wait is said, the copy region, and an element shown for a choice.",
     "keywords": [
         "laravel",
         "blade",

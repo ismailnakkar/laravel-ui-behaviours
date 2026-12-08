@@ -76,6 +76,48 @@ final class ProtocolConformanceTest extends ComponentTestCase
         );
     }
 
+    /**
+     * "Counting down a wait" and "The hold protocol": the cooldown button counting, the countdown's attributes after
+     * `type="submit"`, then the app's own (a class first, as Blade's `merge()` prints it), and the idle label kept.
+     */
+    public function test_a_cooldown_button_counting_down(): void
+    {
+        $this->assertSame(
+            '<button type="submit" disabled="disabled" autocomplete="off" data-wait-for="cooldown"'
+            . ' data-label-by="cooldown" data-countdown-seconds="42" data-countdown-words="Send again in :seconds s"'
+            . ' class="link-button" form="resend"><template data-idle-label>Send a new code</template>Send again in 42 s'
+            . '</button>',
+            Blade::render(<<<'BLADE'
+                <x-ui-behaviours::cooldown-button form="resend" class="link-button" :seconds="42"
+                    words="Send again in :seconds s">Send a new code</x-ui-behaviours::cooldown-button>
+                BLADE),
+        );
+    }
+
+    /** "Counting down a wait": with no seconds left the button is open, with its own label. */
+    public function test_a_cooldown_button_open(): void
+    {
+        $this->assertSame(
+            '<button type="submit" class="link-button" form="resend">Send a new code</button>',
+            Blade::render(<<<'BLADE'
+                <x-ui-behaviours::cooldown-button form="resend" class="link-button" :seconds="0"
+                    words="Send again in :seconds s">Send a new code</x-ui-behaviours::cooldown-button>
+                BLADE),
+        );
+    }
+
+    /** "Counting down a wait": under a longer cap the button is shut, with its own label and nothing counting. */
+    public function test_a_cooldown_button_shut(): void
+    {
+        $this->assertSame(
+            '<button type="submit" disabled="disabled" autocomplete="off" class="link-button" form="resend">Send a new code</button>',
+            Blade::render(<<<'BLADE'
+                <x-ui-behaviours::cooldown-button form="resend" class="link-button" :seconds="42"
+                    words="Send again in :seconds s" shut>Send a new code</x-ui-behaviours::cooldown-button>
+                BLADE),
+        );
+    }
+
     /** "The hold protocol": `data-hold-status` marks the page's `role="status"` region. */
     public function test_the_hold_status_region(): void
     {
