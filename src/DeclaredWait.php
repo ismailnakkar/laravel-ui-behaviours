@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace UiBehaviours;
 
+use Carbon\CarbonInterface;
+use Carbon\CarbonInterval;
+use Illuminate\Support\Facades\App;
 use Illuminate\View\ComponentAttributeBag;
 
 /**
@@ -28,8 +31,10 @@ final class DeclaredWait
 
     private const string COUNTDOWN_WORDS = 'data-countdown-words';
 
-    /** Where the seconds left go in the countdown's words, in the browser as on the first paint. */
-    private const string SECONDS = ':seconds';
+    /** Where the time left goes, written out in words, in the browser as on the first paint. */
+    private const string TIME = ':time';
+
+    private const int SECONDS_PER_HOUR = CarbonInterface::SECONDS_PER_MINUTE * CarbonInterface::MINUTES_PER_HOUR;
 
     /**
      * The ring shows from the first paint, so the button never shows its ready label while its busy waits work. The
@@ -56,7 +61,7 @@ final class DeclaredWait
     }
 
     /**
-     * A cooldown is a wait on the visitor, so it is labelled but never busy: no ring. `$words` holds `:seconds`, filled
+     * A cooldown is a wait on the visitor, so it is labelled but never busy: no ring. `$words` holds `:time`, filled
      * by the countdown behaviour each second and by `countdownLabel()` for the first paint.
      */
     public static function countdown(int $seconds, string $words): ComponentAttributeBag
@@ -74,12 +79,25 @@ final class DeclaredWait
     }
 
     /**
-     * The words `countdown()`'s button shows on the first paint, the seconds left in them as the countdown behaviour
-     * puts them; null, so the label prints alone, when no seconds are left.
+     * The words `countdown()`'s button shows on the first paint, the time left in them as the countdown behaviour
+     * puts it; null, so the label prints alone, when no seconds are left.
      */
     public static function countdownLabel(int $seconds, string $words): ?string
     {
-        return $seconds > 0 ? str_replace(self::SECONDS, (string)$seconds, $words) : null;
+        return $seconds > 0 ? str_replace(self::TIME, self::timeLeft($seconds), $words) : null;
+    }
+
+    /**
+     * Hours, minutes and seconds in the app's locale, a unit at zero left out, as the browser's Intl.DurationFormat
+     * writes them; its words for that first second may differ slightly. Laravel does not pass its locale to Carbon.
+     */
+    private static function timeLeft(int $seconds): string
+    {
+        return CarbonInterval::hours(intdiv($seconds, self::SECONDS_PER_HOUR))
+            ->minutes(intdiv($seconds % self::SECONDS_PER_HOUR, CarbonInterface::SECONDS_PER_MINUTE))
+            ->seconds($seconds % CarbonInterface::SECONDS_PER_MINUTE)
+            ->locale(App::currentLocale())
+            ->forHumans(['join' => true]);
     }
 
     private static function attributes(string ...$waits): ComponentAttributeBag

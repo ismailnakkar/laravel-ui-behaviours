@@ -112,31 +112,33 @@ prints
 
 ### Counting down a wait
 
-A button shut for a short wait the server knows (a resend's cooldown) shows the seconds left, from the first paint, and
-opens at zero. `DeclaredWait::countdown()` prints it waiting for `cooldown`, which the npm package's countdown behaviour
-claims, with the seconds left and the app's words, and `DeclaredWait::countdownLabel()` gives the words the first paint
-shows:
+A button shut for a wait the server knows (a resend's cooldown, a password lockout) shows the time left, from the first
+paint, and opens at zero. `DeclaredWait::countdown()` prints it waiting for `cooldown`, which the npm package's
+countdown behaviour claims, with the seconds left and the app's words, and `DeclaredWait::countdownLabel()` gives the
+words the first paint shows:
 
 ```blade
 <button type="submit"
-        {{ DeclaredWait::countdown($resendIn, __('Send again in :seconds s')) }}><x-ui-behaviours::waiting-label
-        :label="DeclaredWait::countdownLabel($resendIn, __('Send again in :seconds s'))">{{ __('Send a new code') }}</x-ui-behaviours::waiting-label></button>
+        {{ DeclaredWait::countdown($resendIn, __('Send again in :time')) }}><x-ui-behaviours::waiting-label
+        :label="DeclaredWait::countdownLabel($resendIn, __('Send again in :time'))">{{ __('Send a new code') }}</x-ui-behaviours::waiting-label></button>
 ```
 
 prints, with 42 seconds left,
 
 ```html
 <button type="submit"
-        disabled="disabled" autocomplete="off" data-wait-for="cooldown" data-label-by="cooldown" data-countdown-seconds="42" data-countdown-words="Send again in :seconds s"><template data-idle-label>Send a new code</template>Send again in 42 s</button>
+        disabled="disabled" autocomplete="off" data-wait-for="cooldown" data-label-by="cooldown" data-countdown-seconds="42" data-countdown-words="Send again in :time"><template data-idle-label>Send a new code</template>Send again in 42 seconds</button>
 ```
 
-- Pass the words with `:seconds` left in them, so `__()` gets no `seconds` replacement here: `:seconds` stands for the
-  seconds left, which the behaviour puts in each second as `countdownLabel()` does on the first paint. Words and
-  seconds are escaped.
+- Pass the words with `:time` left in them, so `__()` gets no replacement here: `:time` stands for the time left
+  written out (`1 hour, 2 minutes and 5 seconds`), which the behaviour puts in each second as `countdownLabel()` does on
+  the first paint. On the server it is Carbon's words in the app's locale; the browser's `Intl.DurationFormat` may word
+  that first second slightly differently. Words and time are escaped.
 - With no seconds left (`0` or less) both print nothing: the button is open, with its own label.
 - A cooldown is a wait on the visitor, so the button is plain: shut, with the words and no ring.
 - The countdown is only what the visitor sees: the server refuses a press before the wait is over all the same. Count
-  down only a short wait; a longer limit (a cap for the hour) is better shut with its own sentence under the button.
+  down a wait the visitor sits out (a resend's cooldown, a password lockout); a resend held back by a cap is better
+  shut with its own sentence under the button.
 - Print the component as the button's whole content, as for [busy from the first paint](#busy-from-the-first-paint).
 
 #### The cooldown button
@@ -146,13 +148,13 @@ prints, with 42 seconds left,
 ```blade
 <x-ui-behaviours::cooldown-button form="resend" class="link-button" :seconds="$resendIn"
     :shut="$resendLimit !== null"
-    :words="__('Send again in :seconds s')">{{ __('Send a new code') }}</x-ui-behaviours::cooldown-button>
+    :words="__('Send again in :time')">{{ __('Send a new code') }}</x-ui-behaviours::cooldown-button>
 ```
 
 prints, with 42 seconds left,
 
 ```html
-<button type="submit" disabled="disabled" autocomplete="off" data-wait-for="cooldown" data-label-by="cooldown" data-countdown-seconds="42" data-countdown-words="Send again in :seconds s" class="link-button" form="resend"><template data-idle-label>Send a new code</template>Send again in 42 s</button>
+<button type="submit" disabled="disabled" autocomplete="off" data-wait-for="cooldown" data-label-by="cooldown" data-countdown-seconds="42" data-countdown-words="Send again in :time" class="link-button" form="resend"><template data-idle-label>Send a new code</template>Send again in 42 seconds</button>
 ```
 
 with no seconds left,
@@ -167,7 +169,7 @@ and, while `shut`,
 <button type="submit" disabled="disabled" autocomplete="off" class="link-button" form="resend">Send a new code</button>
 ```
 
-- `seconds` is the seconds left and `words` the app's words with `:seconds`, as `countdown()` takes them. Both are
+- `seconds` is the seconds left and `words` the app's words with `:time`, as `countdown()` takes them. Both are
   required; the component has no words of its own.
 - `shut` (false by default) is for a longer limit: the button is shut with its own label and nothing counts down,
   whatever `seconds` says. Say why beside it yourself (a sentence under the button): its place and look are the page's.
@@ -273,6 +275,20 @@ Markup printed by hand prints the piece in its place, passing the same attribute
   attributes passed as they are.
 
 ## Upgrading
+
+### From 2.1
+
+3.0 breaks the countdown's words: they take `:time`, the time left written out, which the first paint fills in the
+app's locale. `:seconds` is no longer filled, so words with it print it as it is. Swap `:seconds s` for `:time` in the
+words, in every language:
+
+```php
+__('Send again in :seconds s') // 2.1: Send again in 42 s
+__('Send again in :time')      // 3.0: Send again in 42 seconds
+```
+
+Pair it with `@ismailnakkar/ui-behaviours` `^4.0.0`, whose countdown fills `:time` each second and `:seconds` no more.
+Require `"ismailnakkar/laravel-ui-behaviours": "^3.0.0"`.
 
 ### From 2.0
 

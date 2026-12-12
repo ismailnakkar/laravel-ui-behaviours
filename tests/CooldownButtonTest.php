@@ -13,11 +13,23 @@ final class CooldownButtonTest extends ComponentTestCase
     {
         $this->assertSame(
             '<button type="submit" disabled="disabled" autocomplete="off" data-wait-for="cooldown"'
-            . ' data-label-by="cooldown" data-countdown-seconds="9" data-countdown-words="Wait :seconds s"'
-            . ' form="resend" id="resend-button"><template data-idle-label>Resend</template>Wait 9 s</button>',
+            . ' data-label-by="cooldown" data-countdown-seconds="9" data-countdown-words="Wait :time"'
+            . ' form="resend" id="resend-button"><template data-idle-label>Resend</template>Wait 9 seconds</button>',
             Blade::render(<<<'BLADE'
                 <x-ui-behaviours::cooldown-button form="resend" id="resend-button" :seconds="9"
-                    words="Wait :seconds s">Resend</x-ui-behaviours::cooldown-button>
+                    words="Wait :time">Resend</x-ui-behaviours::cooldown-button>
+                BLADE),
+        );
+    }
+
+    public function test_the_first_paint_writes_the_time_left_out(): void
+    {
+        $this->assertSame(
+            '<button type="submit" disabled="disabled" autocomplete="off" data-wait-for="cooldown"'
+            . ' data-label-by="cooldown" data-countdown-seconds="125" data-countdown-words="Try again in :time">'
+            . '<template data-idle-label>Continue</template>Try again in 2 minutes and 5 seconds</button>',
+            Blade::render(<<<'BLADE'
+                <x-ui-behaviours::cooldown-button :seconds="125" words="Try again in :time">Continue</x-ui-behaviours::cooldown-button>
                 BLADE),
         );
     }
@@ -27,7 +39,7 @@ final class CooldownButtonTest extends ComponentTestCase
         $this->assertSame(
             '<button type="submit"><svg aria-hidden="true"></svg> <b>Resend</b></button>',
             Blade::render(<<<'BLADE'
-                <x-ui-behaviours::cooldown-button :seconds="0" words="Wait :seconds s"><svg aria-hidden="true"></svg> <b>Resend</b></x-ui-behaviours::cooldown-button>
+                <x-ui-behaviours::cooldown-button :seconds="0" words="Wait :time"><svg aria-hidden="true"></svg> <b>Resend</b></x-ui-behaviours::cooldown-button>
                 BLADE),
         );
     }
@@ -36,11 +48,11 @@ final class CooldownButtonTest extends ComponentTestCase
     {
         $this->assertSame(
             '<button type="submit" disabled="disabled" autocomplete="off" data-wait-for="cooldown"'
-            . ' data-label-by="cooldown" data-countdown-seconds="5" data-countdown-words="&quot;&gt;&lt;b&gt; a &amp; :seconds">'
-            . '<template data-idle-label>Resend</template>&quot;&gt;&lt;b&gt; a &amp; 5</button>',
+            . ' data-label-by="cooldown" data-countdown-seconds="5" data-countdown-words="&quot;&gt;&lt;b&gt; a &amp; :time">'
+            . '<template data-idle-label>Resend</template>&quot;&gt;&lt;b&gt; a &amp; 5 seconds</button>',
             Blade::render(
                 '<x-ui-behaviours::cooldown-button :seconds="5" :words="$words">Resend</x-ui-behaviours::cooldown-button>',
-                ['words' => '"><b> a & :seconds'],
+                ['words' => '"><b> a & :time'],
             ),
         );
     }
@@ -51,7 +63,7 @@ final class CooldownButtonTest extends ComponentTestCase
         $this->assertSame(
             '<button type="submit" disabled="disabled" autocomplete="off" class="link">Resend</button>',
             Blade::render(<<<'BLADE'
-                <x-ui-behaviours::cooldown-button class="link" :seconds="42" words="Wait :seconds s"
+                <x-ui-behaviours::cooldown-button class="link" :seconds="42" words="Wait :time"
                     shut>Resend</x-ui-behaviours::cooldown-button>
                 BLADE),
         );
@@ -63,7 +75,7 @@ final class CooldownButtonTest extends ComponentTestCase
             '<button type="button">Resend</button>',
             Blade::render(<<<'BLADE'
                 <x-ui-behaviours::cooldown-button type="button" :seconds="0"
-                    words="Wait :seconds s">Resend</x-ui-behaviours::cooldown-button>
+                    words="Wait :time">Resend</x-ui-behaviours::cooldown-button>
                 BLADE),
         );
     }

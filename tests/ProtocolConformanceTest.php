@@ -58,20 +58,20 @@ final class ProtocolConformanceTest extends ComponentTestCase
 
     /**
      * "Counting down a wait" and "The hold protocol": a cooldown printed shut with its words, plain (no ring), the
-     * seconds left and the app's words with `:seconds` for the countdown behaviour, and the idle label kept.
+     * seconds left and the app's words with `:time` for the countdown behaviour, and the idle label kept.
      */
     public function test_a_countdown_with_its_words_from_the_first_paint(): void
     {
         $this->assertSame(
             "<button type=\"submit\"\n        "
             . 'disabled="disabled" autocomplete="off" data-wait-for="cooldown" data-label-by="cooldown"'
-            . ' data-countdown-seconds="42" data-countdown-words="Send again in :seconds s"><template data-idle-label>'
-            . 'Send a new code</template>Send again in 42 s</button>',
+            . ' data-countdown-seconds="42" data-countdown-words="Send again in :time"><template data-idle-label>'
+            . 'Send a new code</template>Send again in 42 seconds</button>',
             Blade::render(<<<'BLADE'
                 @use('UiBehaviours\DeclaredWait')
                 <button type="submit"
-                        {{ DeclaredWait::countdown(42, 'Send again in :seconds s') }}><x-ui-behaviours::waiting-label
-                        :label="DeclaredWait::countdownLabel(42, 'Send again in :seconds s')">Send a new code</x-ui-behaviours::waiting-label></button>
+                        {{ DeclaredWait::countdown(42, 'Send again in :time') }}><x-ui-behaviours::waiting-label
+                        :label="DeclaredWait::countdownLabel(42, 'Send again in :time')">Send a new code</x-ui-behaviours::waiting-label></button>
                 BLADE),
         );
     }
@@ -84,12 +84,12 @@ final class ProtocolConformanceTest extends ComponentTestCase
     {
         $this->assertSame(
             '<button type="submit" disabled="disabled" autocomplete="off" data-wait-for="cooldown"'
-            . ' data-label-by="cooldown" data-countdown-seconds="42" data-countdown-words="Send again in :seconds s"'
-            . ' class="link-button" form="resend"><template data-idle-label>Send a new code</template>Send again in 42 s'
+            . ' data-label-by="cooldown" data-countdown-seconds="42" data-countdown-words="Send again in :time"'
+            . ' class="link-button" form="resend"><template data-idle-label>Send a new code</template>Send again in 42 seconds'
             . '</button>',
             Blade::render(<<<'BLADE'
                 <x-ui-behaviours::cooldown-button form="resend" class="link-button" :seconds="42"
-                    words="Send again in :seconds s">Send a new code</x-ui-behaviours::cooldown-button>
+                    words="Send again in :time">Send a new code</x-ui-behaviours::cooldown-button>
                 BLADE),
         );
     }
@@ -101,7 +101,7 @@ final class ProtocolConformanceTest extends ComponentTestCase
             '<button type="submit" class="link-button" form="resend">Send a new code</button>',
             Blade::render(<<<'BLADE'
                 <x-ui-behaviours::cooldown-button form="resend" class="link-button" :seconds="0"
-                    words="Send again in :seconds s">Send a new code</x-ui-behaviours::cooldown-button>
+                    words="Send again in :time">Send a new code</x-ui-behaviours::cooldown-button>
                 BLADE),
         );
     }
@@ -113,7 +113,7 @@ final class ProtocolConformanceTest extends ComponentTestCase
             '<button type="submit" disabled="disabled" autocomplete="off" class="link-button" form="resend">Send a new code</button>',
             Blade::render(<<<'BLADE'
                 <x-ui-behaviours::cooldown-button form="resend" class="link-button" :seconds="42"
-                    words="Send again in :seconds s" shut>Send a new code</x-ui-behaviours::cooldown-button>
+                    words="Send again in :time" shut>Send a new code</x-ui-behaviours::cooldown-button>
                 BLADE),
         );
     }

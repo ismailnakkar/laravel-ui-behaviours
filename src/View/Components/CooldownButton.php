@@ -27,8 +27,8 @@ final class CooldownButton extends Component
     public readonly ?string $waitingLabel;
 
     /**
-     * @param  int  $seconds  The seconds left of the short wait; open at 0 or below.
-     * @param  string  $words  The app's countdown words, with `:seconds` for the seconds left.
+     * @param  int  $seconds  The seconds left of the wait; open at 0 or below.
+     * @param  string  $words  The app's countdown words, with `:time` for the time left.
      * @param  bool  $shut  A longer cap holds: shut with no countdown, whatever `$seconds` says.
      */
     public function __construct(int $seconds, string $words, bool $shut = false)

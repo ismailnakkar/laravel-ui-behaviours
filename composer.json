@@ -23,7 +23,8 @@
     "require": {
         "php": "^8.3",
         "illuminate/support": "^13.0",
-        "illuminate/view": "^13.0"
+        "illuminate/view": "^13.0",
+        "nesbot/carbon": "^3.8.4"
     },
     "require-dev": {
         "larastan/larastan": "^3.16",

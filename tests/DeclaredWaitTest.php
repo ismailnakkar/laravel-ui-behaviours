@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace UiBehaviours\Tests;
 
-use PHPUnit\Framework\TestCase;
+use Illuminate\Support\Facades\App;
 use UiBehaviours\DeclaredWait;
 
-final class DeclaredWaitTest extends TestCase
+// countdownLabel() reads the app's locale.
+final class DeclaredWaitTest extends ComponentTestCase
 {
     public function test_a_wait_named_twice_is_listed_once(): void
     {
@@ -92,34 +93,48 @@ final class DeclaredWaitTest extends TestCase
     {
         $this->assertSame(
             'disabled="disabled" autocomplete="off" data-wait-for="cooldown" data-label-by="cooldown"'
-            . ' data-countdown-seconds="42" data-countdown-words="Send again in :seconds s"',
-            (string)DeclaredWait::countdown(42, 'Send again in :seconds s'),
+            . ' data-countdown-seconds="42" data-countdown-words="Send again in :time"',
+            (string)DeclaredWait::countdown(42, 'Send again in :time'),
         );
     }
 
     public function test_no_seconds_left_prints_nothing(): void
     {
-        $this->assertSame('', (string)DeclaredWait::countdown(0, 'Send again in :seconds s'));
-        $this->assertSame('', (string)DeclaredWait::countdown(-3, 'Send again in :seconds s'));
+        $this->assertSame('', (string)DeclaredWait::countdown(0, 'Send again in :time'));
+        $this->assertSame('', (string)DeclaredWait::countdown(-3, 'Send again in :time'));
     }
 
     public function test_the_countdown_words_are_escaped(): void
     {
         $this->assertSame(
             'disabled="disabled" autocomplete="off" data-wait-for="cooldown" data-label-by="cooldown"'
-            . ' data-countdown-seconds="5" data-countdown-words="&quot;&gt;&lt;b&gt; :seconds"',
-            (string)DeclaredWait::countdown(5, '"><b> :seconds'),
+            . ' data-countdown-seconds="5" data-countdown-words="&quot;&gt;&lt;b&gt; :time"',
+            (string)DeclaredWait::countdown(5, '"><b> :time'),
         );
     }
 
-    public function test_the_first_paint_words_carry_the_seconds_left(): void
+    public function test_the_first_paint_words_carry_the_time_left_written_out(): void
     {
-        $this->assertSame('Send again in 42 s', DeclaredWait::countdownLabel(42, 'Send again in :seconds s'));
+        $this->assertSame('Send again in 1 second', DeclaredWait::countdownLabel(1, 'Send again in :time'));
+        $this->assertSame('Send again in 42 seconds', DeclaredWait::countdownLabel(42, 'Send again in :time'));
+        $this->assertSame('Try again in 1 hour, 2 minutes and 5 seconds', DeclaredWait::countdownLabel(3725, 'Try again in :time'));
+    }
+
+    public function test_a_unit_at_zero_is_left_out(): void
+    {
+        $this->assertSame('Try again in 1 hour and 5 seconds', DeclaredWait::countdownLabel(3605, 'Try again in :time'));
+    }
+
+    public function test_the_time_left_is_written_in_the_app_locale(): void
+    {
+        App::setLocale('fr');
+
+        $this->assertSame('Réessayez dans 2 minutes et 5 secondes', DeclaredWait::countdownLabel(125, 'Réessayez dans :time'));
     }
 
     /** No words, so waiting-label prints the button's label alone. */
     public function test_no_seconds_left_has_no_first_paint_words(): void
     {
-        $this->assertNull(DeclaredWait::countdownLabel(0, 'Send again in :seconds s'));
+        $this->assertNull(DeclaredWait::countdownLabel(0, 'Send again in :time'));
     }
 }
