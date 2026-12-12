@@ -1,7 +1,7 @@
 # laravel-ui-behaviours
 
 The Blade side of [`@ismailnakkar/ui-behaviours`](https://github.com/ismailnakkar/ui-behaviours): the server markup
-that package's scripts read, in four pieces.
+that package's scripts read, in five pieces.
 
 - [A button that waits for scripts](#a-button-that-waits-for-scripts): `DeclaredWait` prints a button shut, naming
   the scripts it waits for before its first press, the
@@ -14,6 +14,9 @@ that package's scripts read, in four pieces.
   result is said, with the app's words for both results.
 - [An element shown for a choice](#an-element-shown-for-a-choice): `ShowIf` prints an element shown while a radio,
   a checkbox or a select holds a value, shown or `hidden` for the value chosen now.
+- [A dialog](#a-dialog): `<x-ui-behaviours::dialog>` prints a native `<dialog>` an opener names, with its title and
+  close button, around the app's own layout, and [opens it again](#opened-again-after-a-refused-form) when a form in it
+  was refused.
 
 ## Install
 
@@ -254,6 +257,138 @@ The result is a `ComponentAttributeBag`, like `DeclaredWait`'s.
 
 [show-if]: https://github.com/ismailnakkar/ui-behaviours#data-show-ifnamevalue-and-data-clear-onname
 
+## A dialog
+
+A native `<dialog>` that ui-behaviours opens with [`data-show-modal`][show-modal], closes with a
+[`data-close-modal`][close-modal] button or a backdrop click ([`closedby="any"`][closedby]) and opens on load with
+[`data-open-on-load`][open-on-load]. The package prints the parts the scripts and screen readers read; the layout
+between them, and every class, is the app's:
+
+- `<x-ui-behaviours::dialog id="…">` prints the dialog, its id `Dialog::id($id)` (`modal-{id}`), labelled by its title
+  (`aria-labelledby`), closed by a backdrop click. Any attribute you pass is printed after these and replaces one of
+  them (`closedby="closerequest"` for a dialog only its buttons close); a class is added. `open-on-load` opens it when
+  the behaviours install (a one-time result).
+- `<x-ui-behaviours::dialog-title>` prints its title, an `<h2>` with the id the dialog names, wherever it sits in the
+  dialog. Its attributes follow the id.
+- `<x-ui-behaviours::dialog-close>` prints a close button, `type="button" data-close-modal`, then your attributes. Its
+  name is yours: an `aria-label`, or text in the slot (a visually hidden `<span>`). The slot is its content (an icon).
+- An opener names the dialog by `Dialog::id()`: `data-show-modal="{{ Dialog::id('shorten') }}"`.
+
+Wrap these once in a component of the app's own, so its classes are written in one place. With plain CSS:
+
+```blade
+{{-- resources/views/components/modal.blade.php --}}
+@props(['id', 'title', 'openOnLoad' => false])
+
+<x-ui-behaviours::dialog :id="$id" :open-on-load="$openOnLoad" {{ $attributes->merge(['class' => 'modal']) }}>
+    <div class="modal-header">
+        <div class="modal-title-row">
+            <x-ui-behaviours::dialog-title class="modal-title">{{ $title }}</x-ui-behaviours::dialog-title>
+            <x-ui-behaviours::dialog-close class="modal-close" :aria-label="__('Close')"><x-icons.cross /></x-ui-behaviours::dialog-close>
+        </div>
+        {{ $header ?? '' }}
+    </div>
+    <div class="modal-body">{{ $slot }}</div>
+    @isset($footer)
+        <div class="modal-footer">{{ $footer }}</div>
+    @endisset
+</x-ui-behaviours::dialog>
+```
+
+```blade
+@use('UiBehaviours\Dialog')
+
+<button type="button" data-show-modal="{{ Dialog::id('shorten') }}">{{ __('Shorten a link') }}</button>
+
+<x-modal id="shorten" :title="__('Shorten a link')">…</x-modal>
+```
+
+prints
+
+```html
+<button type="button" data-show-modal="modal-shorten">Shorten a link</button>
+
+<dialog id="modal-shorten" aria-labelledby="modal-title-shorten" closedby="any" class="modal">
+    <div class="modal-header">
+        <div class="modal-title-row">
+            <h2 id="modal-title-shorten" class="modal-title">Shorten a link</h2>
+            <button type="button" data-close-modal class="modal-close" aria-label="Close"><svg …></svg></button>
+        </div>
+    </div>
+    <div class="modal-body">…</div>
+</dialog>
+```
+
+With Tailwind, the same parts take the utilities, written out in full so the scanner finds them:
+
+```blade
+@props(['id', 'title', 'openOnLoad' => false])
+
+<x-ui-behaviours::dialog :id="$id" :open-on-load="$openOnLoad" {{ $attributes->merge(['class' => 'm-auto w-[calc(100%-2rem)] max-w-lg rounded-md border-0 p-0 backdrop:bg-black/45']) }}>
+    <div class="flex items-center gap-3 border-b py-2 ps-5 pe-2">
+        <x-ui-behaviours::dialog-title class="me-auto text-base font-semibold">{{ $title }}</x-ui-behaviours::dialog-title>
+        <x-ui-behaviours::dialog-close class="inline-flex size-9 items-center justify-center rounded-md hover:bg-black/5">
+            <x-icon name="x" class="size-5" />
+            <span class="sr-only">{{ __('Close') }}</span>
+        </x-ui-behaviours::dialog-close>
+    </div>
+    <div class="p-5">{{ $slot }}</div>
+</x-ui-behaviours::dialog>
+```
+
+- A wrapper declares `openOnLoad` in its `@props` and hands it on, as above: Blade matches a prop only on the
+  `<x-ui-behaviours::dialog>` tag itself, so an `open-on-load` left in the forwarded `$attributes` would print as a
+  plain `open-on-load` attribute and open nothing.
+- A closed `<dialog>` is `display: none`: give the dialog no display of its own (a `flex` class), or put it under
+  `[open]` (`open:flex`).
+- The close button needs the script, as the opener does. A page without script opens no dialog, so none needs closing.
+- `Dialog::titleId($id)` is the title's id (`modal-title-{id}`), for a test that reads the dialog's label.
+
+### Opened again after a refused form
+
+A form in a dialog that the server refuses comes back on the page it was sent from, where the dialog is shut. Print
+`<x-ui-behaviours::dialog-field>` in each of its forms, naming the dialog:
+
+```blade
+<x-modal :id="$id" :title="__('Edit link')">
+    <form method="POST" action="{{ route('links.update', $link) }}">
+        @csrf
+        <x-ui-behaviours::dialog-field :dialog="$id" />
+        …
+    </form>
+</x-modal>
+```
+
+prints, in the form,
+
+```html
+<input type="hidden" name="_dialog" value="edit-7">
+```
+
+The refusal flashes it back with the old input, and the dialog it names opens on load by itself. A page with one
+dialog per row (an Edit dialog for each) asks the same question, `Dialog::reopened($id)`, to show the old input and the
+errors only in the dialog whose form was refused, and every other row its own values:
+
+```php
+use UiBehaviours\Dialog;
+
+// Only this row's dialog shows the old input and the errors.
+$this->reshown = Dialog::reopened($this->id);
+```
+
+- The field's name is `Dialog::FIELD` (`_dialog`). It is in the request, like `_token`: a validated request leaves
+  it out, an `all()` takes it in.
+- `reopened()` is true only for the exact name in the old input: another dialog's, none, or an array posted under the
+  name is false.
+- A form outside the dialog that a button in it names (`form="…"`) prints the field too, inside that form.
+- A refusal that comes back without the old input (a JSON answer, a redirect without `withInput()`) opens nothing:
+  open it with `open-on-load` from what the page knows.
+
+[show-modal]: https://github.com/ismailnakkar/ui-behaviours#data-show-modalid
+[close-modal]: https://github.com/ismailnakkar/ui-behaviours#data-close-modal
+[closedby]: https://github.com/ismailnakkar/ui-behaviours#closedbyany
+[open-on-load]: https://github.com/ismailnakkar/ui-behaviours#data-open-on-load
+
 ## Development
 
 `composer check` runs Pint (`--test`), PHPStan, then PHPUnit. It needs no database.
@@ -273,8 +408,21 @@ Markup printed by hand prints the piece in its place, passing the same attribute
 - A button that prints `DeclaredWait::countdown()` and `<x-ui-behaviours::waiting-label>` by hand, or `disabled` alone
   under a longer limit, becomes `<x-ui-behaviours::cooldown-button :seconds="…" :words="…" :shut="…">`, its other
   attributes passed as they are.
+- A `<dialog id="modal-…" aria-labelledby="…" closedby="any">` of your own becomes `<x-ui-behaviours::dialog>`, its
+  title `<x-ui-behaviours::dialog-title>` and its close button (`data-close-modal`, or a `<form method="dialog">`
+  around one) `<x-ui-behaviours::dialog-close>`, each with its classes as they are; openers name `Dialog::id(…)`. A dialog
+  whose id lacked the `modal-` prefix changes its openers with it, and its title's id is `modal-title-{id}`.
+- A hidden field of your own naming the dialog or row a refused form came from, read back to print
+  `data-open-on-load`, becomes `<x-ui-behaviours::dialog-field>` and `Dialog::reopened()`; the dialog opens by itself.
 
 ## Upgrading
+
+### From 3.0
+
+Nothing changes in what 3.0's pieces print, and nothing is required. 3.1 adds [the dialog](#a-dialog):
+`<x-ui-behaviours::dialog>`, `<x-ui-behaviours::dialog-title>`, `<x-ui-behaviours::dialog-close>`,
+`<x-ui-behaviours::dialog-field>` and `UiBehaviours\Dialog`, with any `@ismailnakkar/ui-behaviours` this package pairs
+with. It requires `illuminate/http` (`^13.0`, in every Laravel app) to read the old input. Require `"ismailnakkar/laravel-ui-behaviours": "^3.1.0"` to use it.
 
 ### From 2.1
 

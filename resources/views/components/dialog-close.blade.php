@@ -1,0 +1,2 @@
+{{-- Closes its dialog (data-close-modal). Its name is the caller's: an aria-label, or text in the slot. --}}
+<button type="button" data-close-modal{{ $attributes->isNotEmpty() ? ' ' : '' }}{{ $attributes }}>{{ $slot }}</button>

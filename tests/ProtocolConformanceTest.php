@@ -138,6 +138,40 @@ final class ProtocolConformanceTest extends ComponentTestCase
         );
     }
 
+    /**
+     * "`data-show-modal="id"`", "`closedby="any"`" and Accessibility: a native dialog with the id an opener names,
+     * labelled by its title, closed by a backdrop click.
+     */
+    public function test_a_dialog(): void
+    {
+        $this->assertSame(
+            '<dialog id="modal-shorten" aria-labelledby="modal-title-shorten" closedby="any">'
+            . '<h2 id="modal-title-shorten">Shorten a link</h2></dialog>',
+            Blade::render(<<<'BLADE'
+                <x-ui-behaviours::dialog id="shorten"><x-ui-behaviours::dialog-title>Shorten a link</x-ui-behaviours::dialog-title></x-ui-behaviours::dialog>
+                BLADE),
+        );
+    }
+
+    /** "`data-open-on-load`": a dialog opened when the behaviours install. */
+    public function test_a_dialog_opened_on_load(): void
+    {
+        $this->assertSame(
+            '<dialog id="modal-recovery-codes" aria-labelledby="modal-title-recovery-codes" closedby="any"'
+            . ' data-open-on-load="data-open-on-load"></dialog>',
+            Blade::render('<x-ui-behaviours::dialog id="recovery-codes" open-on-load></x-ui-behaviours::dialog>'),
+        );
+    }
+
+    /** "`data-close-modal`": a button in a dialog that closes it. */
+    public function test_a_dialogs_close_button(): void
+    {
+        $this->assertSame(
+            '<button type="button" data-close-modal>Cancel</button>',
+            Blade::render('<x-ui-behaviours::dialog-close>Cancel</x-ui-behaviours::dialog-close>'),
+        );
+    }
+
     /** "`data-show-if="name=value"`": the chosen value's elements printed shown. */
     public function test_a_shown_choice(): void
     {
