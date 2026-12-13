@@ -25,7 +25,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { php: '8.3', deps: prefer-lowest }
+          - { php: '8.4', deps: prefer-lowest }
           - { php: '8.5', deps: prefer-stable }
 
     name: &name PHP ${{ matrix.php }} · ${{ matrix.deps }}

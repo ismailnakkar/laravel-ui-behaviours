@@ -7,7 +7,7 @@ namespace UiBehaviours;
 use Illuminate\Support\Facades\Request;
 
 /**
- * A native `<dialog>`'s ids, as `<x-ui-behaviours::dialog>` prints them and a `data-show-modal` opener names them, and
+ * A native `<dialog>`'s id, as `<x-ui-behaviours::dialog>` prints it and a `data-show-modal` opener names it, and
  * whether a form in it was just refused, read back from the old input `<x-ui-behaviours::dialog-field>` sent.
  */
 final class Dialog
@@ -17,18 +17,10 @@ final class Dialog
 
     private const string ID_PREFIX = 'modal-';
 
-    private const string TITLE_ID_PREFIX = 'modal-title-';
-
     /** The dialog element's id, which an opener's `data-show-modal` names. */
     public static function id(string $dialog): string
     {
         return self::ID_PREFIX . $dialog;
-    }
-
-    /** The title's id, which the dialog's `aria-labelledby` names. */
-    public static function titleId(string $dialog): string
-    {
-        return self::TITLE_ID_PREFIX . $dialog;
     }
 
     /**

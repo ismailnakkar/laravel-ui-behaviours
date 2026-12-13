@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace UiBehaviours\Tests;
 
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Blade;
 
 final class CooldownButtonTest extends ComponentTestCase
@@ -31,6 +32,33 @@ final class CooldownButtonTest extends ComponentTestCase
             Blade::render(<<<'BLADE'
                 <x-ui-behaviours::cooldown-button :seconds="125" words="Try again in :time">Continue</x-ui-behaviours::cooldown-button>
                 BLADE),
+        );
+    }
+
+    /** Said as a wait: its two largest units, rounded up, so never shorter than it is. */
+    public function test_the_first_paint_says_a_long_wait_in_two_units_rounded_up(): void
+    {
+        $this->assertStringEndsWith(
+            '<template data-idle-label>Continue</template>Try again in 1 hour and 3 minutes</button>',
+            Blade::render('<x-ui-behaviours::cooldown-button :seconds="3725" words="Try again in :time">Continue</x-ui-behaviours::cooldown-button>'),
+        );
+    }
+
+    public function test_the_first_paint_says_the_time_left_in_the_app_locale(): void
+    {
+        App::setLocale('fr');
+
+        $this->assertStringEndsWith(
+            '<template data-idle-label>Continuer</template>Réessayez dans 2 minutes et 5 secondes</button>',
+            Blade::render('<x-ui-behaviours::cooldown-button :seconds="125" words="Réessayez dans :time">Continuer</x-ui-behaviours::cooldown-button>'),
+        );
+    }
+
+    public function test_no_seconds_left_prints_it_open(): void
+    {
+        $this->assertSame(
+            '<button type="submit">Resend</button>',
+            Blade::render('<x-ui-behaviours::cooldown-button :seconds="-3" words="Wait :time">Resend</x-ui-behaviours::cooldown-button>'),
         );
     }
 

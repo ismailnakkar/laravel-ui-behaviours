@@ -11,10 +11,9 @@ use UiBehaviours\Dialog;
 
 final class DialogTest extends ComponentTestCase
 {
-    public function test_the_ids_carry_their_prefixes(): void
+    public function test_the_id_carries_its_prefix(): void
     {
         $this->assertSame('modal-edit-7', Dialog::id('edit-7'));
-        $this->assertSame('modal-title-edit-7', Dialog::titleId('edit-7'));
     }
 
     /** The name a form posts and the old input is read under: an app's tests and old-input readers rely on it. */

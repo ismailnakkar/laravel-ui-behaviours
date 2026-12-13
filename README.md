@@ -6,8 +6,8 @@ that package's scripts read, in five pieces.
 - [A button that waits for scripts](#a-button-that-waits-for-scripts): `DeclaredWait` prints a button shut, naming
   the scripts it waits for before its first press, the
   [declared wait](https://github.com/ismailnakkar/ui-behaviours#waiting-for-a-script), and
-  `<x-ui-behaviours::waiting-label>` the content of one [busy from the first paint](#busy-from-the-first-paint) or
-  [counting down a wait](#counting-down-a-wait), which `<x-ui-behaviours::cooldown-button>` prints whole.
+  `<x-ui-behaviours::waiting-label>` the content of one [busy from the first paint](#busy-from-the-first-paint);
+  `<x-ui-behaviours::cooldown-button>` prints one [counting down a wait](#counting-down-a-wait).
 - [The status region](#the-status-region): `<x-ui-behaviours::hold-status />` prints the layout's region where a
   wait's words are said to screen readers.
 - [The copy region](#the-copy-region): `<x-ui-behaviours::copy-status />` prints the region where a copy button's
@@ -20,7 +20,7 @@ that package's scripts read, in five pieces.
 
 ## Install
 
-Needs PHP 8.3+ and Laravel 13.
+Needs PHP 8.4+ and Laravel 13.
 
 ```bash
 composer require ismailnakkar/laravel-ui-behaviours
@@ -28,7 +28,7 @@ composer require ismailnakkar/laravel-ui-behaviours
 
 The service provider is discovered on its own; there is no config. The browser half is the npm package
 `@ismailnakkar/ui-behaviours` (`^1.0.0`; `^2.0.0` for a button [busy from the first
-paint](#busy-from-the-first-paint), `^2.1.0` for one [counting down a wait](#counting-down-a-wait)), which the page
+paint](#busy-from-the-first-paint), `^4.0.0` for one [counting down a wait](#counting-down-a-wait)), which the page
 boots and whose `claim()`, `hold()` and `release()` the waiting scripts call:
 
 ```bash
@@ -41,7 +41,8 @@ Every piece prints markup equivalent to the npm package's README examples (the s
 last), and a conformance test pins each printed string literally. Like the npm package's [hold
 protocol](https://github.com/ismailnakkar/ui-behaviours#the-hold-protocol), the markup is frozen from 1.0: a minor only
 adds (a new piece, a new optional argument), and any other change to what a piece prints is a major. Another package may
-require this one at `^2.0.0`.
+require this one at every major in which the pieces it uses print alike, joined with `||` (`^1.1.0 || ^2.0.0 ||
+^3.0.0 || ^4.0.0` for `DeclaredWait::busy()`).
 
 ## A button that waits for scripts
 
@@ -116,37 +117,8 @@ prints
 ### Counting down a wait
 
 A button shut for a wait the server knows (a resend's cooldown, a password lockout) shows the time left, from the first
-paint, and opens at zero. `DeclaredWait::countdown()` prints it waiting for `cooldown`, which the npm package's
-countdown behaviour claims, with the seconds left and the app's words, and `DeclaredWait::countdownLabel()` gives the
-words the first paint shows:
-
-```blade
-<button type="submit"
-        {{ DeclaredWait::countdown($resendIn, __('Send again in :time')) }}><x-ui-behaviours::waiting-label
-        :label="DeclaredWait::countdownLabel($resendIn, __('Send again in :time'))">{{ __('Send a new code') }}</x-ui-behaviours::waiting-label></button>
-```
-
-prints, with 42 seconds left,
-
-```html
-<button type="submit"
-        disabled="disabled" autocomplete="off" data-wait-for="cooldown" data-label-by="cooldown" data-countdown-seconds="42" data-countdown-words="Send again in :time"><template data-idle-label>Send a new code</template>Send again in 42 seconds</button>
-```
-
-- Pass the words with `:time` left in them, so `__()` gets no replacement here: `:time` stands for the time left
-  written out (`1 hour, 2 minutes and 5 seconds`), which the behaviour puts in each second as `countdownLabel()` does on
-  the first paint. On the server it is Carbon's words in the app's locale; the browser's `Intl.DurationFormat` may word
-  that first second slightly differently. Words and time are escaped.
-- With no seconds left (`0` or less) both print nothing: the button is open, with its own label.
-- A cooldown is a wait on the visitor, so the button is plain: shut, with the words and no ring.
-- The countdown is only what the visitor sees: the server refuses a press before the wait is over all the same. Count
-  down a wait the visitor sits out (a resend's cooldown, a password lockout); a resend held back by a cap is better
-  shut with its own sentence under the button.
-- Print the component as the button's whole content, as for [busy from the first paint](#busy-from-the-first-paint).
-
-#### The cooldown button
-
-`<x-ui-behaviours::cooldown-button>` prints that button whole, a submit button by default:
+paint, and opens at zero. `<x-ui-behaviours::cooldown-button>` prints it, a submit button by default, waiting for
+`cooldown`, which the npm package's countdown behaviour claims, with the seconds left and the app's words:
 
 ```blade
 <x-ui-behaviours::cooldown-button form="resend" class="link-button" :seconds="$resendIn"
@@ -172,10 +144,22 @@ and, while `shut`,
 <button type="submit" disabled="disabled" autocomplete="off" class="link-button" form="resend">Send a new code</button>
 ```
 
-- `seconds` is the seconds left and `words` the app's words with `:time`, as `countdown()` takes them. Both are
-  required; the component has no words of its own.
+- `seconds` is the seconds left: with none (`0` or less) the button is open, with its own label. `words` are the app's
+  words with `:time` left in them, so `__()` gets no replacement here. Both are required; the component has no words of
+  its own. Words and time are escaped.
+- `:time` is the time left written out. The first paint says it as
+  [laravel-length-of-time](https://github.com/ismailnakkar/laravel-length-of-time) says a wait, in Carbon's words in
+  the app's locale: its two largest units, rounded up, so never shorter than it is (`2 minutes and 5 seconds`; 3,725
+  seconds are `1 hour and 3 minutes`). Each second after, the behaviour writes it with the browser's
+  `Intl.DurationFormat`: every unit but those at zero, in the browser's words.
+- The words' `:time` is filled each second only by `@ismailnakkar/ui-behaviours` 4.0's countdown, so pair this with
+  `^4.0.0`.
+- A cooldown is a wait on the visitor, so the button is plain: shut, with the words and no ring.
 - `shut` (false by default) is for a longer limit: the button is shut with its own label and nothing counts down,
   whatever `seconds` says. Say why beside it yourself (a sentence under the button): its place and look are the page's.
+- The countdown is only what the visitor sees: the server refuses a press before the wait is over all the same. Count
+  down a wait the visitor sits out (a resend's cooldown, a password lockout); a resend held back by a cap is better
+  `shut` with its own sentence under the button.
 - The slot is the button's label, and may hold markup (an icon).
 - Every other attribute (`form`, a class, an `id`, `aria-*`) is printed after the protocol's, through Blade's
   `merge()`, which prints a class before the others; `type` replaces `submit`. The component has no look of its own:
@@ -268,8 +252,8 @@ between them, and every class, is the app's:
   (`aria-labelledby`), closed by a backdrop click. Any attribute you pass is printed after these and replaces one of
   them (`closedby="closerequest"` for a dialog only its buttons close); a class is added. `open-on-load` opens it when
   the behaviours install (a one-time result).
-- `<x-ui-behaviours::dialog-title>` prints its title, an `<h2>` with the id the dialog names, wherever it sits in the
-  dialog. Its attributes follow the id.
+- `<x-ui-behaviours::dialog-title>` prints its title, an `<h2>` with the id the dialog names (`modal-title-{id}`),
+  wherever it sits in the dialog. Its attributes follow the id.
 - `<x-ui-behaviours::dialog-close>` prints a close button, `type="button" data-close-modal`, then your attributes. Its
   name is yours: an `aria-label`, or text in the slot (a visually hidden `<span>`). The slot is its content (an icon).
 - An opener names the dialog by `Dialog::id()`: `data-show-modal="{{ Dialog::id('shorten') }}"`.
@@ -342,7 +326,6 @@ With Tailwind, the same parts take the utilities, written out in full so the sca
 - A closed `<dialog>` is `display: none`: give the dialog no display of its own (a `flex` class), or put it under
   `[open]` (`open:flex`).
 - The close button needs the script, as the opener does. A page without script opens no dialog, so none needs closing.
-- `Dialog::titleId($id)` is the title's id (`modal-title-{id}`), for a test that reads the dialog's label.
 
 ### Opened again after a refused form
 
@@ -403,11 +386,9 @@ Markup printed by hand prints the piece in its place, passing the same attribute
   parent takes a block.
 - `data-show-if="field=value" @if (…) hidden @endif` becomes `{{ ShowIf::attributes('field', $value, $shown) }}`.
 - `disabled autocomplete="off" data-wait-for="…"` becomes `{{ DeclaredWait::busy(waits: […]) }}`.
-- A declared wait labelled by a countdown script of your own, which claims it and words its seconds, becomes
-  `{{ DeclaredWait::countdown(…) }}` with its words from `DeclaredWait::countdownLabel(…)`; the script goes.
-- A button that prints `DeclaredWait::countdown()` and `<x-ui-behaviours::waiting-label>` by hand, or `disabled` alone
-  under a longer limit, becomes `<x-ui-behaviours::cooldown-button :seconds="…" :words="…" :shut="…">`, its other
-  attributes passed as they are.
+- A button shut for a declared wait that a countdown script of your own claims and words, or `disabled` alone under a
+  longer limit, becomes `<x-ui-behaviours::cooldown-button :seconds="…" :words="…" :shut="…">`, its other
+  attributes passed as they are; the script goes.
 - A `<dialog id="modal-…" aria-labelledby="…" closedby="any">` of your own becomes `<x-ui-behaviours::dialog>`, its
   title `<x-ui-behaviours::dialog-title>` and its close button (`data-close-modal`, or a `<form method="dialog">`
   around one) `<x-ui-behaviours::dialog-close>`, each with its classes as they are; openers name `Dialog::id(…)`. A dialog
@@ -416,6 +397,25 @@ Markup printed by hand prints the piece in its place, passing the same attribute
   `data-open-on-load`, becomes `<x-ui-behaviours::dialog-field>` and `Dialog::reopened()`; the dialog opens by itself.
 
 ## Upgrading
+
+### From 3.1
+
+4.0 drops `DeclaredWait::countdown()`, `DeclaredWait::countdownLabel()` and `Dialog::titleId()`, and says the cooldown
+button's first paint as laravel-length-of-time says a wait:
+
+- A button printed with `DeclaredWait::countdown()` and `<x-ui-behaviours::waiting-label
+  :label="DeclaredWait::countdownLabel(…)">` becomes `<x-ui-behaviours::cooldown-button :seconds="…" :words="…">`,
+  its other attributes passed as they are; it prints the same markup ([Counting down a wait](#counting-down-a-wait)).
+- `Dialog::titleId($id)` goes: a test that reads the dialog's label names the title's id as it prints,
+  `modal-title-{id}`.
+- The first paint's `:time` is the time left's two largest units, days at most, rounded up. Under an hour it reads as
+  before; 3,725 seconds read `1 hour and 3 minutes`, no longer `1 hour, 2 minutes and 5 seconds`. The app's words need
+  no change.
+- It requires `ismailnakkar/laravel-length-of-time` (`^1.0`), whose floor is PHP 8.4.
+
+Everything else prints as 3.1 does (the cooldown button's first paint differs only for a wait of an hour or more), so a
+package that uses none of the three dropped methods may add `|| ^4.0.0` to its constraint. Require
+`"ismailnakkar/laravel-ui-behaviours": "^4.0.0"`.
 
 ### From 3.0
 
@@ -440,9 +440,9 @@ Require `"ismailnakkar/laravel-ui-behaviours": "^3.0.0"`.
 
 ### From 2.0
 
-Nothing changes in what 2.0's pieces print, and nothing is required. 2.1 adds `<x-ui-behaviours::cooldown-button>`
-([The cooldown button](#the-cooldown-button)), the button of [Counting down a wait](#counting-down-a-wait) printed
-whole, shut too under a longer limit. Require `"ismailnakkar/laravel-ui-behaviours": "^2.1.0"` to use it.
+Nothing changes in what 2.0's pieces print, and nothing is required. 2.1 adds `<x-ui-behaviours::cooldown-button>`, the
+button of [Counting down a wait](#counting-down-a-wait) printed whole, shut too under a longer limit. Require
+`"ismailnakkar/laravel-ui-behaviours": "^2.1.0"` to use it.
 
 ### From 1.2
 

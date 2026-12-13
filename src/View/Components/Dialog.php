@@ -18,6 +18,8 @@ final class Dialog extends Component
     /** The native light-dismiss value: a backdrop click closes the dialog. */
     private const string CLOSED_BY_ANY = 'any';
 
+    private const string TITLE_ID_PREFIX = 'modal-title-';
+
     /** The title's id, which `<x-ui-behaviours::dialog-title>` reads from here with `@aware`. */
     public readonly string $titleId;
 
@@ -30,7 +32,7 @@ final class Dialog extends Component
      */
     public function __construct(string $id, bool $openOnLoad = false)
     {
-        $this->titleId = DialogIds::titleId($id);
+        $this->titleId = self::TITLE_ID_PREFIX . $id;
         $this->defaults = [
             'id'                => DialogIds::id($id),
             'aria-labelledby'   => $this->titleId,

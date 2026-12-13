@@ -57,26 +57,6 @@ final class ProtocolConformanceTest extends ComponentTestCase
     }
 
     /**
-     * "Counting down a wait" and "The hold protocol": a cooldown printed shut with its words, plain (no ring), the
-     * seconds left and the app's words with `:time` for the countdown behaviour, and the idle label kept.
-     */
-    public function test_a_countdown_with_its_words_from_the_first_paint(): void
-    {
-        $this->assertSame(
-            "<button type=\"submit\"\n        "
-            . 'disabled="disabled" autocomplete="off" data-wait-for="cooldown" data-label-by="cooldown"'
-            . ' data-countdown-seconds="42" data-countdown-words="Send again in :time"><template data-idle-label>'
-            . 'Send a new code</template>Send again in 42 seconds</button>',
-            Blade::render(<<<'BLADE'
-                @use('UiBehaviours\DeclaredWait')
-                <button type="submit"
-                        {{ DeclaredWait::countdown(42, 'Send again in :time') }}><x-ui-behaviours::waiting-label
-                        :label="DeclaredWait::countdownLabel(42, 'Send again in :time')">Send a new code</x-ui-behaviours::waiting-label></button>
-                BLADE),
-        );
-    }
-
-    /**
      * "Counting down a wait" and "The hold protocol": the cooldown button counting, the countdown's attributes after
      * `type="submit"`, then the app's own (a class first, as Blade's `merge()` prints it), and the idle label kept.
      */

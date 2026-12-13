@@ -22,10 +22,11 @@
         "issues": "https://github.com/ismailnakkar/laravel-ui-behaviours/issues"
     },
     "require": {
-        "php": "^8.3",
+        "php": "^8.4",
         "illuminate/http": "^13.0",
         "illuminate/support": "^13.0",
         "illuminate/view": "^13.0",
+        "ismailnakkar/laravel-length-of-time": "^1.0",
         "nesbot/carbon": "^3.8.4"
     },
     "require-dev": {
