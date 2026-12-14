@@ -85,14 +85,14 @@ then the words, as a hold with words leaves it:
 ```blade
 <button type="submit"
         {{ DeclaredWait::busy(waits: ['ladder'], labelledBy: 'captcha') }}><x-ui-behaviours::waiting-label
-        :label="__('Loading…')">{{ __('Sign in') }}</x-ui-behaviours::waiting-label></button>
+        :label="__('Loading')">{{ __('Sign in') }}</x-ui-behaviours::waiting-label></button>
 ```
 
 prints
 
 ```html
 <button type="submit"
-        disabled="disabled" autocomplete="off" data-wait-for="ladder captcha" data-busy-by="captcha" data-label-by="captcha"><template data-idle-label>Sign in</template>Loading…</button>
+        disabled="disabled" autocomplete="off" data-wait-for="ladder captcha" data-busy-by="captcha" data-label-by="captcha"><template data-idle-label>Sign in</template>Loading</button>
 ```
 
 - `busy()` takes the button's other waits (`waits`), the ones working by themselves (`busy`) and at most one labelled
@@ -150,10 +150,10 @@ and, while `shut`,
 - `:time` is the time left written out. The first paint says it as
   [laravel-length-of-time](https://github.com/ismailnakkar/laravel-length-of-time) says a wait, in Carbon's words in
   the app's locale: its two largest units, rounded up, so never shorter than it is (`2 minutes and 5 seconds`; 3,725
-  seconds are `1 hour and 3 minutes`). Each second after, the behaviour writes it with the browser's
-  `Intl.DurationFormat`: every unit but those at zero, in the browser's words.
+  seconds are `1 hour and 3 minutes`). Each second after, the behaviour writes it by the same rule in the browser's
+  words, from `@ismailnakkar/ui-behaviours` 5.0 (4.x writes every unit but those at zero, with commas in English).
 - The words' `:time` is filled each second only by `@ismailnakkar/ui-behaviours` 4.0's countdown, so pair this with
-  `^4.0.0`.
+  `^4.0.0`, or `^5.0.0` so each second reads like the first paint.
 - A cooldown is a wait on the visitor, so the button is plain: shut, with the words and no ring.
 - `shut` (false by default) is for a longer limit: the button is shut with its own label and nothing counts down,
   whatever `seconds` says. Say why beside it yourself (a sentence under the button): its place and look are the page's.

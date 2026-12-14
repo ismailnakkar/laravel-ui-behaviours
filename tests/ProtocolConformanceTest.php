@@ -46,12 +46,12 @@ final class ProtocolConformanceTest extends ComponentTestCase
         $this->assertSame(
             "<button type=\"submit\"\n        "
             . 'disabled="disabled" autocomplete="off" data-wait-for="ladder captcha" data-busy-by="captcha"'
-            . ' data-label-by="captcha"><template data-idle-label>Sign in</template>Loading…</button>',
+            . ' data-label-by="captcha"><template data-idle-label>Sign in</template>Loading</button>',
             Blade::render(<<<'BLADE'
                 @use('UiBehaviours\DeclaredWait')
                 <button type="submit"
                         {{ DeclaredWait::busy(waits: ['ladder'], labelledBy: 'captcha') }}><x-ui-behaviours::waiting-label
-                        :label="__('Loading…')">{{ __('Sign in') }}</x-ui-behaviours::waiting-label></button>
+                        :label="__('Loading')">{{ __('Sign in') }}</x-ui-behaviours::waiting-label></button>
                 BLADE),
         );
     }

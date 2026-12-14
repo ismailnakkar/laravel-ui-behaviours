@@ -12,9 +12,9 @@ final class WaitingLabelTest extends ComponentTestCase
     public function test_it_keeps_the_label_as_printed_and_escapes_the_words(): void
     {
         $this->assertSame(
-            '<template data-idle-label><svg aria-hidden="true"></svg> <b>Sign in</b></template>&lt;Wait&gt;…',
+            '<template data-idle-label><svg aria-hidden="true"></svg> <b>Sign in</b></template>&lt;Wait&gt;',
             Blade::render(<<<'BLADE'
-                <x-ui-behaviours::waiting-label label="<Wait>…">
+                <x-ui-behaviours::waiting-label label="<Wait>">
                     <svg aria-hidden="true"></svg> <b>Sign in</b>
                 </x-ui-behaviours::waiting-label>
                 BLADE),
