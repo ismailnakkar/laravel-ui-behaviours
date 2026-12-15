@@ -23,9 +23,9 @@
     },
     "require": {
         "php": "^8.4",
-        "illuminate/http": "^13.0",
-        "illuminate/support": "^13.0",
-        "illuminate/view": "^13.0",
+        "illuminate/http": "^13.10",
+        "illuminate/support": "^13.10",
+        "illuminate/view": "^13.10",
         "ismailnakkar/laravel-length-of-time": "^1.0",
         "nesbot/carbon": "^3.8.4"
     },
@@ -33,7 +33,7 @@
         "larastan/larastan": "^3.16",
         "laravel/pint": "^1.27",
         "orchestra/testbench": "^11.0",
-        "phpunit/phpunit": "^12.5.8 || ^13.0"
+        "phpunit/phpunit": "^13.2"
     },
     "autoload": {
         "psr-4": {

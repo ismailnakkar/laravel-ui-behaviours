@@ -20,7 +20,7 @@ that package's scripts read, in five pieces.
 
 ## Install
 
-Needs PHP 8.4+ and Laravel 13.
+Needs PHP 8.4+ and Laravel 13.10+.
 
 ```bash
 composer require ismailnakkar/laravel-ui-behaviours
@@ -397,6 +397,10 @@ Markup printed by hand prints the piece in its place, passing the same attribute
   `data-open-on-load`, becomes `<x-ui-behaviours::dialog-field>` and `Dialog::reopened()`; the dialog opens by itself.
 
 ## Upgrading
+
+### From 4.0
+
+4.1 requires Laravel 13.10 or newer; nothing else changes.
 
 ### From 3.1
 
