@@ -32,10 +32,8 @@ composer require ismailnakkar/laravel-ui-behaviours
 ```
 
 The service provider is discovered on its own; there is no config. The browser half is the npm package
-`@ismailnakkar/ui-behaviours` (`^1.0.0`; `^2.0.0` for a button [busy from the first
-paint](#busy-from-the-first-paint), `^4.0.0` for one [counting down a wait](#counting-down-a-wait), `^5.6.0` for
-[toasts](#toasts) and [notices](#a-notice)), which the page boots and whose `claim()`, `hold()` and `release()` the
-waiting scripts call:
+`@ismailnakkar/ui-behaviours`, which the page boots and whose `claim()`, `hold()` and `release()` the waiting scripts
+call:
 
 ```bash
 npm i @ismailnakkar/ui-behaviours
