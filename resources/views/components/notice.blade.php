@@ -1,0 +1,2 @@
+{{-- UiBehaviours\View\Components\Notice's: the icon and the action are printed only when given. --}}
+<div data-notice data-tone="{{ $tone->value }}"{{ $attributes->isNotEmpty() ? ' ' : '' }}{{ $attributes }}>@isset($icon)<span data-notice-icon aria-hidden="true">{{ $icon }}</span>@endisset<div data-notice-body><div data-notice-copy>{{ $slot }}</div>@isset($action)<div data-notice-action>{{ $action }}</div>@endisset</div></div>

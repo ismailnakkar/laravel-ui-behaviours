@@ -152,6 +152,83 @@ final class ProtocolConformanceTest extends ComponentTestCase
         );
     }
 
+    /** "Toasts": the layout's region, its toasts the slot. */
+    public function test_the_toast_region(): void
+    {
+        $this->assertSame('<div data-toasts></div>', Blade::render('<x-ui-behaviours::toasts></x-ui-behaviours::toasts>'));
+    }
+
+    /**
+     * "Toasts": a success, its tone in `data-tone`, the app's icon hidden, its message in a polite live region and its
+     * close button a direct child, named by the app.
+     */
+    public function test_a_toast(): void
+    {
+        $this->assertSame(
+            '<div data-toast data-tone="success"><span data-toast-icon aria-hidden="true"><svg></svg></span>'
+            . '<p role="status">Link saved.</p>'
+            . '<button type="button" data-dismiss aria-label="Close"><svg></svg></button></div>',
+            Blade::render(<<<'BLADE'
+                @use('UiBehaviours\Tone')
+                <x-ui-behaviours::toast :tone="Tone::success" message="Link saved." close-label="Close"><x-slot:icon><svg></svg></x-slot:icon><x-slot:close><svg></svg></x-slot:close></x-ui-behaviours::toast>
+                BLADE),
+        );
+    }
+
+    /** "Toasts": a danger's message is an alert. */
+    public function test_a_danger_toast(): void
+    {
+        $this->assertSame(
+            '<div data-toast data-tone="danger"><p role="alert">Could not send.</p>'
+            . '<button type="button" data-dismiss aria-label="Close"><svg></svg></button></div>',
+            Blade::render(<<<'BLADE'
+                @use('UiBehaviours\Tone')
+                <x-ui-behaviours::toast :tone="Tone::danger" message="Could not send." close-label="Close"><x-slot:close><svg></svg></x-slot:close></x-ui-behaviours::toast>
+                BLADE),
+        );
+    }
+
+    /** "Toasts": a tone's template in the region, the toast `toast(tone, message)` clones, its message empty. */
+    public function test_a_toast_template(): void
+    {
+        $this->assertSame(
+            '<template data-toast-template="success"><div data-toast data-tone="success"><span data-toast-icon aria-hidden="true"><svg></svg></span>'
+            . '<p role="status"></p>'
+            . '<button type="button" data-dismiss aria-label="Close"><svg></svg></button></div></template>',
+            Blade::render(<<<'BLADE'
+                @use('UiBehaviours\Tone')
+                <x-ui-behaviours::toast-template :tone="Tone::success" close-label="Close"><x-slot:icon><svg></svg></x-slot:icon><x-slot:close><svg></svg></x-slot:close></x-ui-behaviours::toast-template>
+                BLADE),
+        );
+    }
+
+    /** "Notices": the tone, the app's icon hidden, the copy with its title, and the action that wraps under it. */
+    public function test_a_notice(): void
+    {
+        $this->assertSame(
+            '<div data-notice data-tone="warning"><span data-notice-icon aria-hidden="true"><svg></svg></span>'
+            . '<div data-notice-body><div data-notice-copy><h3 data-notice-title>Verify your email</h3>'
+            . '<p>Verify your email address to request a withdrawal.</p></div>'
+            . '<div data-notice-action><a href="/email/verify">Send the link again</a></div></div></div>',
+            Blade::render(<<<'BLADE'
+                @use('UiBehaviours\Tone')
+                <x-ui-behaviours::notice :tone="Tone::warning"><x-slot:icon><svg></svg></x-slot:icon><h3 data-notice-title>Verify your email</h3><p>Verify your email address to request a withdrawal.</p><x-slot:action><a href="/email/verify">Send the link again</a></x-slot:action></x-ui-behaviours::notice>
+                BLADE),
+        );
+    }
+
+    /** "Notices": with no icon and nothing to do, the copy alone. */
+    public function test_a_bare_notice(): void
+    {
+        $this->assertSame(
+            '<div data-notice data-tone="info"><div data-notice-body><div data-notice-copy>Payouts go out on Mondays.</div></div></div>',
+            Blade::render(<<<'BLADE'
+                @use('UiBehaviours\Tone')
+                <x-ui-behaviours::notice :tone="Tone::info">Payouts go out on Mondays.</x-ui-behaviours::notice>
+                BLADE),
+        );
+    }
+
     /** "`data-show-if="name=value"`": the chosen value's elements printed shown. */
     public function test_a_shown_choice(): void
     {

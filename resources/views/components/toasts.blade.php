@@ -1,0 +1,2 @@
+{{-- The layout's toast region: the app's toasts are its slot. Printed even with none, for a toast a script shows. --}}
+<div data-toasts{{ $attributes->isNotEmpty() ? ' ' : '' }}{{ $attributes }}>{{ $slot }}</div>

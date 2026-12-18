@@ -1,0 +1,2 @@
+{{-- UiBehaviours\View\Components\ToastTemplate's: the toast's own markup, its message empty for the script to fill. --}}
+<template data-toast-template="{{ $tone->value }}">@include('ui-behaviours::components.toast', ['message' => ''])</template>

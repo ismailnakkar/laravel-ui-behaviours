@@ -1,7 +1,7 @@
 # laravel-ui-behaviours
 
 The Blade side of [`@ismailnakkar/ui-behaviours`](https://github.com/ismailnakkar/ui-behaviours): the server markup
-that package's scripts read, in five pieces.
+that package's scripts read, in seven pieces.
 
 - [A button that waits for scripts](#a-button-that-waits-for-scripts): `DeclaredWait` prints a button shut, naming
   the scripts it waits for before its first press, the
@@ -17,6 +17,11 @@ that package's scripts read, in five pieces.
 - [A dialog](#a-dialog): `<x-ui-behaviours::dialog>` prints a native `<dialog>` an opener names, with its title and
   close button, around the app's own layout, and [opens it again](#opened-again-after-a-refused-form) when a form in it
   was refused.
+- [Toasts](#toasts): `<x-ui-behaviours::toasts>` prints the layout's region, `<x-ui-behaviours::toast>` each result
+  in it (Saved, Couldn't send), said by the script and hidden after 6 seconds for a success or an info, and
+  `<x-ui-behaviours::toast-template>` the toast a script clones for its own words.
+- [A notice](#a-notice): `<x-ui-behaviours::notice>` prints a lasting state or requirement beside what it concerns, its
+  fix as an action.
 
 ## Install
 
@@ -28,8 +33,9 @@ composer require ismailnakkar/laravel-ui-behaviours
 
 The service provider is discovered on its own; there is no config. The browser half is the npm package
 `@ismailnakkar/ui-behaviours` (`^1.0.0`; `^2.0.0` for a button [busy from the first
-paint](#busy-from-the-first-paint), `^4.0.0` for one [counting down a wait](#counting-down-a-wait)), which the page
-boots and whose `claim()`, `hold()` and `release()` the waiting scripts call:
+paint](#busy-from-the-first-paint), `^4.0.0` for one [counting down a wait](#counting-down-a-wait), `^5.6.0` for
+[toasts](#toasts) and [notices](#a-notice)), which the page boots and whose `claim()`, `hold()` and `release()` the
+waiting scripts call:
 
 ```bash
 npm i @ismailnakkar/ui-behaviours
@@ -372,6 +378,128 @@ $this->reshown = Dialog::reopened($this->id);
 [closedby]: https://github.com/ismailnakkar/ui-behaviours#closedbyany
 [open-on-load]: https://github.com/ismailnakkar/ui-behaviours#data-open-on-load
 
+## Toasts
+
+The result of an action shows as a [toast](https://github.com/ismailnakkar/ui-behaviours#toasts) at the top inline end
+of the window, under the header. Print the region once in the layout, right after the header, and in it a toast for
+each line the request flashed:
+
+```blade
+@use('App\Enums\FlashKey')
+@use('UiBehaviours\Tone')
+
+<x-ui-behaviours::toasts>
+    @foreach (FlashKey::cases() as $key)
+        @session($key->value)
+            <x-ui.toast :tone="$key->tone()" :icon="$key->icon()" :message="$value" />
+        @endsession
+    @endforeach
+    <x-ui.toast-template :tone="Tone::success" icon="icons.check" />
+    <x-ui.toast-template :tone="Tone::danger" icon="icons.alert" />
+</x-ui-behaviours::toasts>
+```
+
+```blade
+{{-- resources/views/components/ui/toast.blade.php: the app's close words and icons, written in one place --}}
+@props(['tone', 'message', 'icon'])
+
+<x-ui-behaviours::toast :$tone :$message :close-label="__('Close')" {{ $attributes }}>
+    <x-slot:icon><x-dynamic-component :component="$icon" /></x-slot:icon>
+    <x-slot:close><x-icons.cross /></x-slot:close>
+</x-ui-behaviours::toast>
+```
+
+```blade
+{{-- resources/views/components/ui/toast-template.blade.php: the same icons, for the toasts a script shows --}}
+@props(['tone', 'icon'])
+
+<x-ui-behaviours::toast-template :$tone :close-label="__('Close')" {{ $attributes }}>
+    <x-slot:icon><x-dynamic-component :component="$icon" /></x-slot:icon>
+    <x-slot:close><x-icons.cross /></x-slot:close>
+</x-ui-behaviours::toast-template>
+```
+
+prints, for a flashed success, the loop's own whitespace and the templates aside,
+
+```html
+<div data-toasts><div data-toast data-tone="success"><span data-toast-icon aria-hidden="true"><svg …></svg></span><p role="status">Link saved.</p><button type="button" data-dismiss aria-label="Close"><svg …></svg></button></div></div>
+```
+
+and for a danger, with no icon slot,
+
+```html
+<div data-toast data-tone="danger"><p role="alert">Could not send.</p><button type="button" data-dismiss aria-label="Close"><svg …></svg></button></div>
+```
+
+and for a template,
+
+```html
+<template data-toast-template="success"><div data-toast data-tone="success"><span data-toast-icon aria-hidden="true"><svg …></svg></span><p role="status"></p><button type="button" data-dismiss aria-label="Close"><svg …></svg></button></div></template>
+```
+
+- The region reads no session itself: which keys are flashed, and the tone and icon of each, are the app's. Its
+  partial loops its own keys (laravel-flash-outcome's `status` and `error` lines among them) and hands each line, its
+  tone and its icon to a toast, so a page that words an outcome itself and claims it leaves no toast. The region prints
+  with no toast too, for one a script shows.
+- `tone` is a `UiBehaviours\Tone` case: `info`, `success`, `warning` or `danger`. It prints as `data-tone`, and decides
+  the message's live role (`role="alert"` for a danger, `role="status"` for the others) and, in the browser, whether
+  the toast hides by itself (a success or an info, after 6 seconds on screen; a warning or a danger stays until closed).
+- `message` is the line, escaped. `close-label` is the close button's name, in the app's words; both are required.
+- The `close` slot is the close button's content (the app's cross icon), required; the `icon` slot is the toast's icon,
+  printed in a `data-toast-icon` box hidden from screen readers, and left out with the box when not given. The package
+  ships no icon: each app's are its own.
+- Any other attribute (a class, an `id`, `hidden` for a toast a script shows with `showToast()`) is printed after
+  `data-tone`; with none, the toast prints bare.
+- `<x-ui-behaviours::toast-template>` takes the toast's `tone`, `close-label` and slots, and prints that toast with an
+  empty message in a `<template data-toast-template="tone">`; its other attributes go on the toast. Print one per tone
+  the app's scripts show, inside the region: ui-behaviours' `toast(tone, message)` clones it, writes the words as text
+  and shows it (an upload's result, a bulk action's count). A script that names a tone with no template throws.
+- ui-behaviours' `installUiBehaviours()` says each toast, slides it in and times it, and moves the region into each
+  modal dialog while it is open, so its toasts stay reachable over the backdrop, at the window's bottom inline end
+  there, clear of the dialog's title and close button; import its
+  [`toast.css`](https://github.com/ismailnakkar/ui-behaviours#toasts) and set the app's palette (`--tone-*-color`),
+  offsets (`--toast-top`, `--toast-inset`) and look (`--toast-font-size`, `--toast-close-*`, …) as its tokens. This
+  package ships no CSS.
+
+## A notice
+
+A lasting state or requirement (verify your email, withdrawals on hold, an address mail cannot reach) is a
+[notice](https://github.com/ismailnakkar/ui-behaviours#notices) beside what it concerns, its fix inside it:
+
+```blade
+@use('UiBehaviours\Tone')
+
+<x-ui-behaviours::notice :tone="Tone::warning">
+    <x-slot:icon><x-icons.warning /></x-slot:icon>
+    <h3 data-notice-title>{{ __('Verify your email') }}</h3>
+    <p>{{ __('Verify your email address to request a withdrawal.') }}</p>
+    <x-slot:action><a href="{{ route('verification.notice') }}">{{ __('Send the link again') }}</a></x-slot:action>
+</x-ui-behaviours::notice>
+```
+
+prints, its slots' own whitespace aside,
+
+```html
+<div data-notice data-tone="warning"><span data-notice-icon aria-hidden="true"><svg …></svg></span><div data-notice-body><div data-notice-copy><h3 data-notice-title>Verify your email</h3><p>Verify your email address to request a withdrawal.</p></div><div data-notice-action><a href="/email/verify">Send the link again</a></div></div></div>
+```
+
+and with no icon and nothing to do,
+
+```html
+<div data-notice data-tone="info"><div data-notice-body><div data-notice-copy>Payouts go out on Mondays.</div></div></div>
+```
+
+- `tone` is a `UiBehaviours\Tone` case, as a toast's. The slot is the copy, the app's markup. A title is its first
+  child, marked `data-notice-title`, in the heading level the page needs (or a `<p>`): `notice.css` draws it, whatever
+  the app's heading rules say.
+- The `icon` slot is the app's icon, in a `data-notice-icon` box hidden from screen readers; the `action` slot the fix
+  (a button, a link), in a `data-notice-action` box that wraps under the copy on a phone. Each prints only when given.
+- Any other attribute (a class for a tighter look, a `role="status"` for a notice a script reveals) is printed after
+  `data-tone`.
+- Import ui-behaviours' [`notice.css`](https://github.com/ismailnakkar/ui-behaviours#notices), which shares the toasts'
+  `--tone-*-color`, and set its tokens (`--tone-*-background`, `--tone-*-border`, `--notice-shadow` for a card look,
+  `--notice-title-*`).
+
 ## Development
 
 `composer check` runs Pint (`--test`), PHPStan, then PHPUnit. It needs no database.
@@ -396,7 +524,31 @@ Markup printed by hand prints the piece in its place, passing the same attribute
 - A hidden field of your own naming the dialog or row a refused form came from, read back to print
   `data-open-on-load`, becomes `<x-ui-behaviours::dialog-field>` and `Dialog::reopened()`; the dialog opens by itself.
 
+Toasts and notices replace an app's own, by the rule: the result of an action is a toast, a lasting state or
+requirement a notice beside what it concerns, a refused form's errors stay in its error summary and fields.
+
+- A flash partial of your own becomes the [toast region](#toasts) in the layout, a toast per flashed key with the tone
+  and icon your partial gave it; your banner's component and styles go, and its offsets, palette and close button
+  become ui-behaviours' tokens (`--toast-top`, `--toast-inset`, `--tone-*-color`, `--toast-close-*`). Write no rule
+  against the package's parts: your bare `p`, `button` and heading rules no longer reach them.
+- A script of your own that moved the toasts into a dialog open on load goes: the region follows modals by itself.
+- A script that built its own banner for its words (an upload's result, a bulk action's count) calls `toast()`, from a
+  `<x-ui-behaviours::toast-template>` printed in the region for each tone it shows.
+- A box of your own that says a lasting state becomes `<x-ui-behaviours::notice>`, its level a `Tone`, its icon in the
+  `icon` slot, its title in the copy as a `data-notice-title` heading and its fix in `action`; a tighter look is a class
+  of yours that sets the notice's tokens (`--notice-rail-width: 0`). One that says a result becomes a flashed line, so
+  a toast.
+
 ## Upgrading
+
+### From 4.1
+
+Nothing changes in what 4.1's pieces print, and nothing is required. 4.2 adds [toasts](#toasts)
+(`<x-ui-behaviours::toasts>`, `<x-ui-behaviours::toast>` and `<x-ui-behaviours::toast-template>` for a script's
+words), [a notice](#a-notice) (`<x-ui-behaviours::notice>`, its title a `data-notice-title` in the copy) and
+`UiBehaviours\Tone`, with `@ismailnakkar/ui-behaviours` `^5.6.0`, whose script says and times the toasts, moves their
+region into an open modal dialog and builds a toast from a template with `toast()`, and whose `toast.css` and
+`notice.css` draw them from tokens alone. Require `"ismailnakkar/laravel-ui-behaviours": "^4.2.0"` to use them.
 
 ### From 4.0
 

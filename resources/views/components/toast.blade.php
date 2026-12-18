@@ -1,0 +1,3 @@
+{{-- UiBehaviours\View\Components\Toast's: the message is the tone's live region, and the close button a direct child, as
+     data-dismiss reads it. --}}
+<div data-toast data-tone="{{ $tone->value }}"{{ $attributes->isNotEmpty() ? ' ' : '' }}{{ $attributes }}>@isset($icon)<span data-toast-icon aria-hidden="true">{{ $icon }}</span>@endisset<p role="{{ $tone->role() }}">{{ $message }}</p><button type="button" data-dismiss aria-label="{{ $closeLabel }}">{{ $close }}</button></div>
